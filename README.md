@@ -1,27 +1,29 @@
 # Espresso Log for Obsidian
 
-Track espresso settings, time your shots and rate how they taste, right inside your vault. Works on desktop and mobile.
+Track espresso settings, time your shots, rate how they taste and keep your favourite drink recipes, right inside your vault. Works on desktop and mobile.
 
 By **bearbaitdesigns** · MIT licensed
 
 ## Features
 
+- **Full-page Espresso Log.** Opens as a tab in the main editor area (not the sidebar) with **Shots** and **Recipes** sections and a row of your favourite drinks along the top.
 - **Log shot modal** with a built-in shot timer. The ring shades your target window (25–32 s by default) and fills in the shot time when you stop it.
 - **Live brew ratio and dial-in hint.** Combines shot time with a sour / balanced / bitter taste call to suggest grinding finer or coarser, pulling longer or shorter, or changing the water temperature.
 - **Taste ratings:** sweetness, acidity, body and finish (1–5) plus an overall rating (1–10 or 1–5).
 - **Smart prefill:** reuses your last bean, grinder, dose and temperature. Picking a known bean fills its roaster, roast date and last grind, and **Repeat best for bean** loads that bean's highest-rated recipe.
-- **Dashboard sidebar:** shot counts, average rating, a card per bean with days off roast, best recipe and a strip of recent shot times coloured by taste, plus your recent shots.
-- **Shots are plain notes.** Each shot is a Markdown file with frontmatter properties, so search, Dataview and Bases all work with it.
-- **Embeddable tables** with an `espresso-shots` code block.
+- **Drink recipes with favourites.** Save drinks like a cortado, cappuccino or peppermint mocha with shots, milk and texture, hot water, syrups, toppings, cup size and steps. Star the ones you love, search them, and tap **Make it** to log a shot for that drink. Each card shows a little cup layered to the recipe, how often you've made it, and when.
+- **Starter recipes:** cortado, cappuccino, flat white, latte, macchiato, Americano, peppermint mocha and iced latte, added with one click.
+- **Shots page:** totals, average rating and your most-made drink, a card per bean with days off roast, best recipe and a strip of shot times coloured by taste, plus recent shots.
+- **Everything is plain notes.** Shots and recipes are Markdown files with frontmatter properties, so search, Dataview and Bases all work with them.
+- **Embeddable blocks:** `espresso-shots` for tables or cards, `espresso-recipe` for a recipe card.
 
 ## Usage
 
-- Click the coffee cup in the ribbon, or run **Espresso Log: Log espresso shot** from the command palette.
-- **Espresso Log: Open espresso dashboard** opens the sidebar.
-- **Espresso Log: Log shot using last settings** prefills the form from your previous shot, yield included.
+- Click the coffee cup in the ribbon, or run **Espresso Log: Open Espresso Log**.
+- Other commands: **Log espresso shot**, **Log shot using last settings**, **New drink recipe**, **Open drink recipes** and **Add starter drink recipes**.
 - In the log form, <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> saves.
 
-### Code block
+### `espresso-shots` block
 
 ````markdown
 ```espresso-shots
@@ -32,13 +34,18 @@ limit: 20
 
 Options (all optional):
 
-| Option       | What it does                                   |
-| ------------ | ---------------------------------------------- |
-| `bean`       | Only shots of this bean                        |
-| `roaster`    | Only shots from this roaster                   |
-| `min_rating` | Only shots rated at least this                 |
-| `limit`      | Max rows (default 50)                          |
-| `view`       | `beans` shows per-bean cards instead of a table |
+| Option       | What it does                                                   |
+| ------------ | -------------------------------------------------------------- |
+| `bean`       | Only shots of this bean                                        |
+| `roaster`    | Only shots from this roaster                                   |
+| `drink`      | Only shots made for this drink                                 |
+| `min_rating` | Only shots rated at least this                                 |
+| `limit`      | Max rows (default 50)                                          |
+| `view`       | `beans` for bean cards, `recipes` or `favorites` for recipe cards |
+
+### `espresso-recipe` block
+
+Recipe notes include an empty `espresso-recipe` block that renders the note's own recipe card with its steps. Use `name: Cortado` to show a recipe in any other note.
 
 ### Shot note format
 
@@ -46,6 +53,7 @@ Options (all optional):
 ---
 type: espresso-shot
 date: "2026-11-26 08:30"
+drink: "Cortado"        # or "Straight espresso"
 bean: "Guji Natural"
 roaster: "Hilltop Roasters"
 roast_date: 2026-11-14
@@ -67,11 +75,39 @@ tags:
 ---
 ```
 
-Any note with `type: espresso-shot` counts, wherever it lives, so you can edit or move shots freely.
+### Recipe note format
+
+```yaml
+---
+type: espresso-recipe
+name: "Peppermint mocha"
+favorite: true
+temperature: hot        # hot | iced
+shots: 2
+water_ml: 0
+milk: "Whole milk"
+milk_ml: 240
+texture: "Microfoam"    # None | Thin microfoam | Light microfoam | Microfoam | Thick foam
+syrups:
+  - "Chocolate sauce 20 g"
+  - "Peppermint syrup 15 ml"
+toppings: "Whipped cream, crushed candy cane"
+cup_ml: 350
+rating: 9
+steps:
+  - "Stir the chocolate sauce and peppermint syrup together in the cup."
+  - "Pull a double shot over it and stir until the chocolate melts."
+tags:
+  - espresso
+  - recipe
+---
+```
+
+Any note with `type: espresso-shot` or `type: espresso-recipe` counts, wherever it lives, so you can edit or move notes freely. A shot counts toward a recipe when its `drink` matches the recipe's `name`.
 
 ## Settings
 
-Shots folder, default grinder, dose and water temperature, target time window, rating scale, and whether to open the note after saving.
+Shots and recipes folders, default grinder, dose and water temperature, target time window, rating scale, whether to open a shot note after saving, and a button to add the starter recipes.
 
 ## Install
 

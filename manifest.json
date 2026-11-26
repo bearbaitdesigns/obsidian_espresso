@@ -1,9 +1,9 @@
 {
   "id": "espresso-log",
   "name": "Espresso Log",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.4.0",
-  "description": "Log espresso shots with grinder settings, dose, yield, time and taste ratings. Includes a shot timer, dial-in hints, a dashboard and embeddable shot tables.",
+  "description": "Log espresso shots with a timer, dial-in hints and taste ratings, and keep favourite drink recipes like cortados, cappuccinos and peppermint mochas.",
   "author": "bearbaitdesigns",
   "authorUrl": "https://github.com/bearbaitdesigns",
   "isDesktopOnly": false
