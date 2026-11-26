@@ -96,9 +96,9 @@ Shots folder, default grinder, dose and water temperature, target time window, r
 There is no build step: `main.js` is the plugin.
 
 1. Bump `version` in `manifest.json` and add the same version to `versions.json` (mapped to the minimum Obsidian version).
-2. Commit, then tag and push:
-   ```sh
-   git tag 1.0.1
-   git push origin main 1.0.1
-   ```
-3. The **Release Obsidian plugin** GitHub Action checks that the tag matches the manifest and publishes a release with `main.js`, `manifest.json` and `styles.css` attached.
+2. Commit and push to `main`.
+3. Release, either way:
+   - **From GitHub:** Actions → **Release Obsidian plugin** → **Run workflow**. It releases the version in `manifest.json` and creates the tag.
+   - **From the command line:** `git tag 1.0.1 && git push origin 1.0.1`. The tag must match the manifest version.
+
+The action publishes a release with `main.js`, `manifest.json` and `styles.css` attached.

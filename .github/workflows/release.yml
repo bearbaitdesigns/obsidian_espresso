@@ -1,11 +1,15 @@
 name: Release Obsidian plugin
 
-# Push a tag that matches the version in manifest.json, e.g.:
-#   git tag 1.0.1 && git push origin 1.0.1
+# Two ways to release:
+#   1. Push a tag that matches manifest.json's version:
+#        git tag 1.0.1 && git push origin 1.0.1
+#   2. GitHub → Actions → "Release Obsidian plugin" → Run workflow.
+#      This releases the version in manifest.json and creates its tag.
 on:
   push:
     tags:
       - "*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,18 +20,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check tag matches manifest version
+      - name: Work out version
+        id: v
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
           manifest_version=$(jq -r .version manifest.json)
-          if [ "$tag" != "$manifest_version" ]; then
-            echo "::error::Tag '$tag' does not match manifest.json version '$manifest_version'"
-            exit 1
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            tag="${GITHUB_REF#refs/tags/}"
+            if [ "$tag" != "$manifest_version" ]; then
+              echo "::error::Tag '$tag' does not match manifest.json version '$manifest_version'"
+              exit 1
+            fi
+          else
+            tag="$manifest_version"
           fi
           if ! jq -e --arg v "$tag" 'has($v)' versions.json > /dev/null; then
             echo "::error::versions.json has no entry for $tag"
             exit 1
           fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Check plugin syntax
         run: node --check main.js
@@ -35,9 +45,14 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.v.outputs.tag }}
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
-          gh release create "$tag" \
-            --title "$tag" \
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::Release $TAG already exists. Bump the version in manifest.json and versions.json first."
+            exit 1
+          fi
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
             --generate-notes \
             main.js manifest.json styles.css
