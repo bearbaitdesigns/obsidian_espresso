@@ -109,6 +109,16 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg2)}
 .cup.iced{border-radius:0 0 4px 4px;background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(160,200,230,.25) 7px 11px)}
 .cup div{flex:none;width:100%}
 .l-espresso{background:var(--esp)}.l-syrup{background:var(--syrup)}.l-water{background:var(--water)}.l-milk{background:var(--milk)}.l-foam{background:var(--foam);border-top:1px solid var(--line)}
+.ptitle{flex:1 1 auto}
+.gearline{border:0;background:none;padding:0;color:var(--mute);font-size:13px;text-align:left;cursor:pointer}
+.gearline:hover{color:var(--acc)}
+.binfo{font-size:13px;color:var(--mute);margin-top:4px;min-height:1.2em}
+.stock{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin-top:6px;font-size:13px}
+.bag{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.bag div{height:100%;background:var(--bal);border-radius:3px}
+.bean .chips{margin-top:6px}.bean .ract{margin-top:10px}
+.bean.done{opacity:.65}.rgrid .bean{margin:0}
+.bean .t b{cursor:pointer}
 .empty{padding:28px 16px;text-align:center;color:var(--mute);grid-column:1/-1}
 /* note */
 .note{max-width:760px;margin:0 auto;padding:24px clamp(16px,4vw,48px) 60px}
@@ -123,6 +133,9 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg2)}
 .hint.ok{background:var(--ok-tint);border-color:var(--ok-line)}.hint.ok b{color:var(--ok)}
 /* modal */
 .veil{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:5;padding:20px}
+.veil.top{z-index:7}
+.modal.sm{width:min(560px,100%)}
+.mb.one{grid-template-columns:minmax(0,1fr)}
 .veil.on{display:flex}
 .modal{background:var(--bg);border:1px solid var(--line);border-radius:12px;width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .mh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -166,10 +179,11 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg2)}
 .sample{font-size:12px;color:var(--mute);margin-top:18px}
 #app.m .veil{padding:0}
 #app.m .modal{border-radius:0;height:100%;width:100%;border:0}
+#app.m .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #app.m .mb,#app.m .mb.r{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 16px}
 #app.m .ring{width:170px;height:170px}
 #app.m .ring .v b{font-size:38px}
-#app.m .phead h2{font-size:24px;flex-basis:100%}
+#app.m .phead h2{font-size:24px}#app.m .ptitle{flex-basis:100%}
 #app.m .pact{margin-left:auto}
 #app.m .btn,#app.m .seg2 button{min-height:42px}
 @media (max-width:700px){.top small{display:none}#phoneBtn{display:none}}
@@ -188,6 +202,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg2)}
     <nav class="ribbon" aria-label="Ribbon">
       <button title="Files"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6l2 3h8v13H4z"/></svg></button>
       <button class="on" title="Open Espresso Log" id="ribbonLog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v2M11 3v2M14 3v2"/></svg></button>
+      <button title="Settings" id="ribbonSet" style="margin-top:auto;margin-bottom:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </nav>
     <aside class="side" aria-label="File explorer"><div id="files"></div></aside>
     <section class="main">
@@ -214,11 +229,10 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg2)}
           </div>
           <div class="grid">
             <div class="f full"><label for="fDrink">Drink</label><select id="fDrink"></select></div>
-            <div class="f full"><label for="fBean">Bean</label><input id="fBean" list="beanList"><datalist id="beanList"></datalist></div>
-            <div class="f"><label for="fRoaster">Roaster</label><input id="fRoaster"></div>
-            <div class="f"><label for="fRoast">Roast date</label><input id="fRoast" type="date"></div>
-            <div class="f"><label for="fGrinder">Grinder</label><input id="fGrinder"></div>
-            <div class="f"><label for="fGrind">Grind setting</label><input id="fGrind" inputmode="decimal"></div>
+            <div class="f full"><label for="fBean">Bean</label><select id="fBean"></select><div class="binfo" id="bInfo"></div></div>
+            <div class="f"><label for="fGrinder">Grinder</label><input id="fGrinder" placeholder="Set in settings"></div>
+            <div class="f"><label for="fMachine">Espresso machine</label><input id="fMachine" placeholder="Set in settings"></div>
+            <div class="f full"><label for="fGrind">Grind setting</label><input id="fGrind" inputmode="decimal"></div>
             <div class="f unit"><label for="fDose">Dose in</label><input id="fDose" type="number" step="0.1" inputmode="decimal"><i>g</i></div>
             <div class="f unit"><label for="fYield">Yield out</label><input id="fYield" type="number" step="0.1" inputmode="decimal"><i>g</i></div>
             <div class="f unit"><label for="fTime">Shot time</label><input id="fTime" type="number" step="0.1" inputmode="decimal"><i>s</i></div>
@@ -260,6 +274,34 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg2)}
         <div class="mf"><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Save recipe</button></div>
       </form>
     </div>
+    <div class="veil top" id="bveil" role="dialog" aria-modal="true" aria-labelledby="bTitle">
+      <form class="modal sm" id="bform" autocomplete="off">
+        <div class="mh"><h2 id="bTitle">Add new bean</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+        <div class="mb one"><div class="grid">
+          <div class="f full"><label for="bName">Bean name</label><input id="bName" placeholder="Ethiopia Guji Natural"></div>
+          <div class="f"><label for="bRoaster">Roaster</label><input id="bRoaster" list="roasterList"><datalist id="roasterList"></datalist></div>
+          <div class="f"><label for="bOrigin">Origin</label><input id="bOrigin" placeholder="Ethiopia, Colombia…"></div>
+          <div class="f"><label for="bProcess">Process</label><input id="bProcess" list="procList"><datalist id="procList"><option value="Washed"><option value="Natural"><option value="Honey"><option value="Anaerobic"><option value="Wet-hulled"><option value="Blend"></datalist></div>
+          <div class="f"><label for="bLevel">Roast level</label><select id="bLevel"><option value="">–</option><option>Light</option><option>Medium-light</option><option>Medium</option><option>Medium-dark</option><option>Dark</option></select></div>
+          <div class="f"><label for="bDate">Roast date</label><input id="bDate" type="date"></div>
+          <div class="f unit"><label for="bBag">Bag size</label><input id="bBag" type="number" inputmode="decimal"><i>g</i></div>
+          <div class="f full"><label for="bFlavor">Flavour notes (comma separated)</label><input id="bFlavor" placeholder="Blueberry, cocoa, jasmine"></div>
+          <div class="f" id="bStatusWrap"><label for="bStatus">Status</label><select id="bStatus"><option value="active">Active</option><option value="finished">Finished</option></select></div>
+        </div></div>
+        <div class="mf"><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri" id="bSave">Add bean</button></div>
+      </form>
+    </div>
+
+    <div class="veil top" id="sveil" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+      <form class="modal sm" id="sform" autocomplete="off">
+        <div class="mh"><h2 id="sTitle">Settings · Espresso Log</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+        <div class="mb one"><div class="grid">
+          <div class="f full"><label for="sGrinder">Grinder</label><input id="sGrinder" placeholder="Niche Zero"><div class="binfo">Brand and model. Filled in on every new shot.</div></div>
+          <div class="f full"><label for="sMachine">Espresso machine</label><input id="sMachine" placeholder="Breville Bambino Plus"><div class="binfo">Brand and model. Filled in on every new shot.</div></div>
+        </div></div>
+        <div class="mf"><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Save</button></div>
+      </form>
+    </div>
     <div class="toast" id="toast" role="status"></div>
   </div>
 </div>
@@ -295,14 +337,23 @@ const sampleShots=()=>{
   [1,'Huila Washed','Kettle & Co',6,'13',18,40,24,93,-1,6,'Bright red apple, a touch sour','Oat latte'],
   [0,'Huila Washed','Kettle & Co',6,'12',18,40,28,93,0,8,'Red apple, caramel, sweet','Cortado']
  ];
- return rows.map((r,i)=>({id:'s'+i,date:new Date(now-r[0]*day-(9-i)*36e5).toISOString().slice(0,16).replace('T',' '),bean:r[1],roaster:r[2],roastDate:iso(now-r[3]*day-r[0]*day),grinder:'Niche Zero',grind:r[4],dose:r[5],yield:r[6],time:r[7],temp:r[8],balance:r[9],rating:r[10],notes:r[11],drink:r[12],sweet:3,acid:3,body:3,finish:3}));
+ return rows.map((r,i)=>({id:'s'+i,date:new Date(now-r[0]*day-(9-i)*36e5).toISOString().slice(0,16).replace('T',' '),bean:r[1],roaster:r[2],roastDate:iso(now-r[3]*day-r[0]*day),grinder:'Niche Zero',machine:'Breville Bambino Plus',grind:r[4],dose:r[5],yield:r[6],time:r[7],temp:r[8],balance:r[9],rating:r[10],notes:r[11],drink:r[12],sweet:3,acid:3,body:3,finish:3}));
 };
-let shots,recipes;
-try{const d=JSON.parse(localStorage.getItem('espresso-preview-2')||'null');if(d){shots=d.shots;recipes=d.recipes}}catch(e){}
+const sampleBeans=()=>[
+ {id:'b0',name:'Guji Natural',roaster:'Hilltop Roasters',origin:'Ethiopia',process:'Natural',level:'Light',roastDate:iso(now-21*day),bagG:250,flavor:['Blueberry','Cocoa','Jasmine'],status:'active'},
+ {id:'b1',name:'Cerrado House Blend',roaster:'Kettle & Co',origin:'Brazil',process:'Natural',level:'Medium-dark',roastDate:iso(now-11*day),bagG:340,flavor:['Milk chocolate','Hazelnut'],status:'active'},
+ {id:'b2',name:'Huila Washed',roaster:'Kettle & Co',origin:'Colombia',process:'Washed',level:'Medium-light',roastDate:iso(now-7*day),bagG:340,flavor:['Red apple','Caramel'],status:'active'},
+ {id:'b3',name:'Kayanza Honey',roaster:'Hilltop Roasters',origin:'Burundi',process:'Honey',level:'Light',roastDate:iso(now-3*day),bagG:250,flavor:['Peach','Black tea'],status:'active'},
+ {id:'b4',name:'Sumatra Kerinci',roaster:'Kettle & Co',origin:'Indonesia',process:'Wet-hulled',level:'Dark',roastDate:iso(now-45*day),bagG:250,flavor:['Cedar','Dark chocolate'],status:'finished'}
+];
+let shots,recipes,beanNotes,settings;
+try{const d=JSON.parse(localStorage.getItem('espresso-preview-3')||'null');if(d){shots=d.shots;recipes=d.recipes;beanNotes=d.beans;settings=d.settings}}catch(e){}
 if(!Array.isArray(shots))shots=sampleShots();
 if(!Array.isArray(recipes))recipes=sampleRecipes().map((r,i)=>({id:'r'+i,...r}));
-const save=()=>{try{localStorage.setItem('espresso-preview-2',JSON.stringify({shots,recipes}))}catch(e){}};
-const V={page:'shots',open:null,active:'log',q:'',favOnly:false};
+if(!Array.isArray(beanNotes))beanNotes=sampleBeans();
+if(!settings)settings={grinder:'Niche Zero',machine:'Breville Bambino Plus'};
+const save=()=>{try{localStorage.setItem('espresso-preview-3',JSON.stringify({shots,recipes,beans:beanNotes,settings}))}catch(e){}};
+const V={page:'shots',open:null,active:'log',q:'',favOnly:false,bq:'',showDone:false};
 
 const sorted=()=>[...shots].sort((a,b)=>b.date.localeCompare(a.date));
 const ratio=s=>s.dose?s.yield/s.dose:0;
@@ -318,16 +369,28 @@ const hintFor=(t,b)=>{
  if(b>0)return{ok:false,h:'In time but bitter',p:'Stop ~2 g earlier or drop the water 1 °C.'};
  return{ok:true,h:'Dialed in',p:'Time and taste both land. Keep this recipe.'};
 };
-const beans=()=>{const m=new Map();for(const s of sorted()){if(!m.has(s.bean))m.set(s.bean,[]);m.get(s.bean).push(s)}
- return[...m].map(([name,list])=>({name,list,roaster:list[0].roaster,roastDate:list[0].roastDate,avg:list.reduce((a,s)=>a+s.rating,0)/list.length,best:[...list].sort((a,b)=>b.rating-a.rating||b.date.localeCompare(a.date))[0]}))};
+const beans=()=>{
+ const m=new Map(beanNotes.map(b=>[b.name.toLowerCase(),{...b,note:true}]));
+ for(const s of sorted())if(!m.has(s.bean.toLowerCase()))m.set(s.bean.toLowerCase(),{id:'x'+s.bean,name:s.bean,roaster:s.roaster,origin:'',process:'',level:'',roastDate:s.roastDate,bagG:0,flavor:[],status:'active',note:false});
+ return[...m.values()].map(b=>{const list=sorted().filter(s=>same(s.bean,b.name)),used=list.reduce((a,s)=>a+s.dose,0);
+  return{...b,list,used,avg:list.length?list.reduce((a,s)=>a+s.rating,0)/list.length:0,best:list.length?[...list].sort((x,y)=>y.rating-x.rating||y.date.localeCompare(x.date))[0]:null,left:b.bagG?Math.max(0,b.bagG-used):null,last:list[0]?.date||''}})
+ .sort((a,b)=>((a.status==='finished')-(b.status==='finished'))||b.last.localeCompare(a.last)||a.name.localeCompare(b.name))};
+const fmtDay=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const summary=r=>{const p=[`${r.shots||0} shot${r.shots==1?'':'s'}`];if(r.waterMl)p.push(`${r.waterMl} ml water`);if(r.milkMl)p.push(`${r.milkMl} ml ${(r.milk||'milk').toLowerCase()}`);if(r.texture&&!same(r.texture,'none'))p.push(r.texture.toLowerCase());return p.join(' · ')};
 const cup=r=>{const e=(r.shots||0)*30,w=r.waterMl||0,m=r.milkMl||0,f=m*(FOAM[String(r.texture||'').toLowerCase()]||0),sy=r.syrups&&r.syrups.length?Math.max(15,e*.25):0,cap=Math.max(e+w+m+sy,r.cupMl||0,60);
  return`<div class="cup${r.temp==='iced'?' iced':''}" aria-hidden="true">${[['syrup',sy],['espresso',e],['water',w],['milk',m-f],['foam',f]].filter(x=>x[1]>0).map(([k,v])=>`<div class="l-${k}" style="height:${(v/cap*100).toFixed(1)}%"></div>`).join('')}</div>`};
 
 /* renderers */
 const table=list=>{const dr=list.some(s=>s.drink!==STRAIGHT);return list.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Bean</th>${dr?'<th>Drink</th>':''}<th class="n">Grind</th><th class="n">In→Out</th><th class="n">Ratio</th><th class="n">Time</th><th>Taste</th><th class="n">Rating</th></tr></thead><tbody>${list.map(s=>`<tr data-shot="${esc(s.id)}"><td>${esc(s.date.slice(5,10))}</td><td>${esc(s.bean)}</td>${dr?`<td>${s.drink===STRAIGHT?'–':esc(s.drink)}</td>`:''}<td class="n">${esc(s.grind)}</td><td class="n">${s.dose}→${s.yield}</td><td class="n">1:${ratio(s).toFixed(1)}</td><td class="n">${s.time}s</td><td><span class="dot d${s.balance}"></span> ${balName(s.balance)}</td><td class="n">${s.rating}/10</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No shots yet.</p>'};
-const beanCard=b=>{const pct=t=>Math.min(100,Math.max(0,(t-15)/30*100));const ch=[...b.list].reverse();
- return`<div class="bean"><div class="t"><b>${esc(b.name)}</b><span>${b.list.length} shot${b.list.length>1?'s':''} · avg ${b.avg.toFixed(1)}</span></div><div class="sub">${esc(b.roaster)} · ${daysOff(b.roastDate)} days off roast</div><div class="track"><div class="win" style="left:${pct(T_MIN)}%;width:${pct(T_MAX)-pct(T_MIN)}%"></div>${ch.map((s,i)=>`<span class="dot d${s.balance}" title="${s.time}s, ${balName(s.balance)}, ${s.rating}/10" style="left:${pct(s.time)}%;opacity:${(.35+.65*(i+1)/ch.length).toFixed(2)}"></span>`).join('')}</div><div class="axis"><span>15s</span><span>45s</span></div><div class="best">Best: <em>${b.best.rating}/10</em> · ${esc(b.best.grind)} · ${b.best.dose}→${b.best.yield} g · ${b.best.time}s · ${b.best.temp}°C</div></div>`};
+const beanCard=(b,actions)=>{const pct=t=>Math.min(100,Math.max(0,(t-15)/30*100));const ch=[...b.list].reverse();const days=daysOff(b.roastDate);
+ const avgDose=b.list.length?b.used/b.list.length:18;
+ const sub=[b.roaster,b.origin,b.process,b.level?b.level+' roast':''].filter(Boolean).join(' · ');
+ return`<div class="bean${b.status==='finished'?' done':''}"><div class="t"><b ${b.note?`data-bean="${esc(b.id)}"`:''}>${esc(b.name)}</b><span>${b.list.length?`${b.list.length} shot${b.list.length>1?'s':''} · avg ${b.avg.toFixed(1)}`:b.status==='finished'?'Finished':'No shots yet'}</span></div>${sub?`<div class="sub">${esc(sub)}</div>`:''}
+ ${days!=null||b.left!=null?`<div class="stock">${days!=null?`<span>Roasted ${fmtDay(b.roastDate)} · ${days} days ago</span>`:''}${b.left!=null?`<span class="sub">≈ ${Math.round(b.left)} g left · ~${Math.floor(b.left/avgDose)} shots</span>`:''}</div>${b.left!=null?`<div class="bag"><div style="width:${Math.round(b.left/b.bagG*100)}%"></div></div>`:''}`:''}
+ ${b.flavor.length?`<div class="chips">${b.flavor.map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div>`:''}
+ ${ch.length?`<div class="track"><div class="win" style="left:${pct(T_MIN)}%;width:${pct(T_MAX)-pct(T_MIN)}%"></div>${ch.map((s,i)=>`<span class="dot d${s.balance}" title="${s.time}s, ${balName(s.balance)}, ${s.rating}/10" style="left:${pct(s.time)}%;opacity:${(.35+.65*(i+1)/ch.length).toFixed(2)}"></span>`).join('')}</div><div class="axis"><span>15s</span><span>45s</span></div>`:''}
+ ${b.best?`<div class="best">Best: <em>${b.best.rating}/10</em> · ${esc(b.best.grind)} · ${b.best.dose}→${b.best.yield} g · ${b.best.time}s · ${b.best.temp}°C</div>`:''}
+ ${actions?`<div class="ract">${b.status!=='finished'?`<button class="btn pri" data-pull="${esc(b.name)}">Pull a shot</button>`:''}${b.note?`<button class="btn" data-bedit="${esc(b.id)}">Edit</button><button class="btn" data-bstatus="${esc(b.id)}">${b.status==='finished'?'Back in rotation':'Mark finished'}</button>`:`<button class="btn" data-bsave="${esc(b.name)}">Save as bean</button>`}</div>`:''}</div>`};
 const recipeCard=(r,full)=>{const bits=[r.made?`Made ${r.made}×`:'Not made yet'];if(r.last)bits.push('last '+new Date(r.last.replace(' ','T')).toLocaleDateString(undefined,{month:'short',day:'numeric'}));if(r.rating)bits.push(`rated ${r.rating}/10`);
  return`<div class="rcard${r.fav?' fav':''}"><div class="rtop">${cup(r)}<div class="rhead"><b data-recipe="${esc(r.id)}">${esc(r.name)}</b><div class="sub">${r.temp==='iced'?'Iced':'Hot'}${r.cupMl?` · ${r.cupMl} ml cup`:''}</div></div><button class="star" data-star="${esc(r.id)}" aria-pressed="${r.fav}" aria-label="${r.fav?'Remove from':'Add to'} favourites">${STAR}</button></div>
  <div class="rsum">${esc(summary(r))}</div>${r.syrups.length||r.toppings?`<div class="chips">${r.syrups.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}${r.toppings?`<span class="chip t">${esc(r.toppings)}</span>`:''}</div>`:''}
@@ -336,12 +399,17 @@ const recipeCard=(r,full)=>{const bits=[r.made?`Made ${r.made}×`:'Not made yet'
 
 function renderLog(){
  const all=sorted(),rl=recList(),favs=rl.filter(r=>r.fav);
- let h=`<div class="page"><div class="phead"><h2>Espresso Log</h2><div class="seg2" role="tablist"><button role="tab" data-page="shots" class="${V.page==='shots'?'on':''}" aria-selected="${V.page==='shots'}">Shots</button><button role="tab" data-page="recipes" class="${V.page==='recipes'?'on':''}" aria-selected="${V.page==='recipes'}">Recipes</button></div><div class="pact"><button class="btn pri" data-act="log">Log shot</button><button class="btn" data-act="newr">New recipe</button></div></div>`;
+ const gear=[settings.grinder,settings.machine].filter(Boolean).join(' · ')||'Add your grinder and espresso machine';
+ let h=`<div class="page"><div class="phead"><div class="ptitle"><h2>Espresso Log</h2><button class="gearline" data-act="settings" aria-label="Edit grinder and machine in settings">${esc(gear)}</button></div><div class="seg2" role="tablist">${[['shots','Shots'],['beans','Beans'],['recipes','Recipes']].map(([k,l])=>`<button role="tab" data-page="${k}" class="${V.page===k?'on':''}" aria-selected="${V.page===k}">${l}</button>`).join('')}</div><div class="pact"><button class="btn pri" data-act="log">Log shot</button>${V.page==='beans'?'<button class="btn" data-act="newb">Add bean</button>':'<button class="btn" data-act="newr">New recipe</button>'}</div></div>`;
  if(favs.length)h+=`<div class="favs"><span>Favourites</span>${favs.map(r=>`<button class="pill" data-make="${esc(r.name)}" aria-label="Make ${esc(r.name)}">${STAR}${esc(r.name)}</button>`).join('')}</div>`;
  if(V.page==='shots'){
   const wk=all.filter(s=>now-new Date(s.date.replace(' ','T'))<7*day).length,avg=all.length?(all.reduce((a,s)=>a+s.rating,0)/all.length).toFixed(1):'–',top=rl.filter(r=>r.made).sort((a,b)=>b.made-a.made)[0];
   h+=`<div class="stats">${[[all.length,'shots logged'],[wk,'this week'],[avg,'avg rating'],[top?top.name:'–','most made drink']].map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`;
-  h+=all.length?`<div class="cols"><div><h4 class="sec">Beans in rotation</h4><div class="legend"><span><span class="dot d-1"></span> Sour</span><span><span class="dot d0"></span> Balanced</span><span><span class="dot d1"></span> Bitter</span><span>Shaded: ${T_MIN}–${T_MAX}s target</span></div>${beans().map(beanCard).join('')}</div><div><h4 class="sec">Recent shots</h4>${table(all.slice(0,15))}</div></div>`:'<div class="empty"><p>No shots yet.</p><button class="btn pri" data-act="log">Log your first shot</button></div>';
+  h+=all.length?`<div class="cols"><div><h4 class="sec">Beans in rotation</h4><div class="legend"><span><span class="dot d-1"></span> Sour</span><span><span class="dot d0"></span> Balanced</span><span><span class="dot d1"></span> Bitter</span><span>Shaded: ${T_MIN}–${T_MAX}s target</span></div>${beans().filter(b=>b.status!=='finished').map(b=>beanCard(b)).join('')}</div><div><h4 class="sec">Recent shots</h4>${table(all.slice(0,15))}</div></div>`:'<div class="empty"><p>No shots yet.</p><button class="btn pri" data-act="log">Log your first shot</button></div>';
+ }else if(V.page==='beans'){
+  const bl=beans(),done=bl.filter(b=>b.status==='finished').length,q=V.bq.toLowerCase();
+  const list=bl.filter(b=>(V.showDone||b.status!=='finished')&&(!q||[b.name,b.roaster,b.origin,b.process,...b.flavor].join(' ').toLowerCase().includes(q)));
+  h+=`<div class="toolbar"><input type="search" id="bq" placeholder="Search beans, roasters, origins…" aria-label="Search beans" value="${esc(V.bq)}">${done?`<button class="btn${V.showDone?' on':''}" data-act="done" aria-pressed="${V.showDone}">Show finished (${done})</button>`:''}</div><div class="rgrid">${list.map(b=>beanCard(b,true)).join('')||'<div class="empty">No beans match.</div>'}</div>`;
  }else{
   const q=V.q.toLowerCase(),list=rl.filter(r=>(!V.favOnly||r.fav)&&(!q||[r.name,r.milk,r.texture,r.toppings,...r.syrups].join(' ').toLowerCase().includes(q)));
   h+=`<div class="toolbar"><input type="search" id="rq" placeholder="Search drinks, milk, syrups…" aria-label="Search recipes" value="${esc(V.q)}"><button class="btn${V.favOnly?' on':''}" data-act="fav" aria-pressed="${V.favOnly}">Favourites only</button></div><div class="rgrid" id="rgrid">${list.map(r=>recipeCard(r)).join('')||`<div class="empty">${V.favOnly&&!q?'No favourites yet. Tap the star on a recipe.':'No recipes match.'}</div>`}</div>`;
@@ -350,25 +418,27 @@ function renderLog(){
 }
 function renderShotNote(s){
  const r=recipes.find(x=>same(x.name,s.drink)),h=hintFor(s.time,s.balance);
- const props=[['type','espresso-shot'],['date',s.date],['drink',s.drink],['bean',s.bean],['roaster',s.roaster],['roast_date',s.roastDate],['grinder',s.grinder],['grind',s.grind],['dose',s.dose+' g'],['yield',s.yield+' g'],['ratio','1:'+ratio(s).toFixed(2)],['time',s.time+' s'],['temp',s.temp+' °C'],['balance',balName(s.balance).toLowerCase()],['rating',s.rating+'/10']];
- return`<div class="note"><div class="crumb">Espresso / Shots</div><h2>${esc(shotName(s))}</h2><dl class="props">${props.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p><b>Recipe:</b> ${s.dose} g → ${s.yield} g in ${s.time} s at ${s.temp} °C, grind ${esc(s.grind)} on ${esc(s.grinder)}${r?`<br><b>Drink:</b> <a href="#" data-recipe="${esc(r.id)}">${esc(r.name)}</a>`:''}</p><h3>Tasting notes</h3><p>${esc(s.notes)||'<span class="sub">No notes</span>'}</p><h3>Dial-in</h3><div class="hint${h.ok?' ok':''}"><b>${esc(h.h)}</b>${esc(h.p)}</div><h3>All shots of this bean</h3><pre class="code">\`\`\`espresso-shots\nbean: ${esc(s.bean)}\n\`\`\`</pre>${table(sorted().filter(x=>x.bean===s.bean))}</div>`;
+ const props=[['type','espresso-shot'],['date',s.date],['drink',s.drink],['bean',s.bean],['roaster',s.roaster],['roast_date',s.roastDate],['grinder',s.grinder],['machine',s.machine||''],['grind',s.grind],['dose',s.dose+' g'],['yield',s.yield+' g'],['ratio','1:'+ratio(s).toFixed(2)],['time',s.time+' s'],['temp',s.temp+' °C'],['balance',balName(s.balance).toLowerCase()],['rating',s.rating+'/10']];
+ return`<div class="note"><div class="crumb">Espresso / Shots</div><h2>${esc(shotName(s))}</h2><dl class="props">${props.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p><b>Recipe:</b> ${s.dose} g → ${s.yield} g in ${s.time} s at ${s.temp} °C, grind ${esc(s.grind)} on ${esc(s.grinder)}${s.machine?`, pulled on ${esc(s.machine)}`:''}${(()=>{const bn=beanNotes.find(x=>same(x.name,s.bean));return bn?`<br><b>Bean:</b> <a href="#" data-bean="${esc(bn.id)}">${esc(bn.name)}</a>`:''})()}${r?`<br><b>Drink:</b> <a href="#" data-recipe="${esc(r.id)}">${esc(r.name)}</a>`:''}</p><h3>Tasting notes</h3><p>${esc(s.notes)||'<span class="sub">No notes</span>'}</p><h3>Dial-in</h3><div class="hint${h.ok?' ok':''}"><b>${esc(h.h)}</b>${esc(h.p)}</div><h3>All shots of this bean</h3><pre class="code">\`\`\`espresso-shots\nbean: ${esc(s.bean)}\n\`\`\`</pre>${table(sorted().filter(x=>x.bean===s.bean))}</div>`;
 }
 function renderRecipeNote(r0){
  const r=recList().find(x=>x.id===r0.id);
  return`<div class="note"><div class="crumb">Espresso / Recipes</div><h2>${esc(r.name)}</h2><pre class="code">\`\`\`espresso-recipe\n\`\`\`</pre>${recipeCard(r,true)}<h3>Shots pulled for this drink</h3><pre class="code">\`\`\`espresso-shots\ndrink: ${esc(r.name)}\n\`\`\`</pre>${table(sorted().filter(s=>same(s.drink,r.name)))}</div>`;
 }
-function openItem(){if(!V.open)return null;return V.open.kind==='shot'?shots.find(s=>s.id===V.open.id):recipes.find(r=>r.id===V.open.id)}
+function openItem(){if(!V.open)return null;return V.open.kind==='shot'?shots.find(s=>s.id===V.open.id):V.open.kind==='bean'?beanNotes.find(b=>b.id===V.open.id):recipes.find(r=>r.id===V.open.id)}
+function renderBeanNote(b0){const b=beans().find(x=>x.id===b0.id);
+ return`<div class="note"><div class="crumb">Espresso / Beans</div><h2>${esc(b.name)}</h2><pre class="code">\`\`\`espresso-bean\n\`\`\`</pre>${beanCard(b,true)}<h3>Shots</h3><pre class="code">\`\`\`espresso-shots\nbean: ${esc(b.name)}\n\`\`\`</pre>${table(b.list)}</div>`}
 function render(){
  const item=openItem();if(!item&&V.active==='note')V.active='log';
  $('tabbar').innerHTML=`<button class="tab${V.active==='log'?' on':''}" data-tabsel="log"><span>Espresso Log</span></button>${item?`<button class="tab${V.active==='note'?' on':''}" data-tabsel="note"><span>${esc(V.open.kind==='shot'?shotName(item):item.name)}</span><i data-tabclose aria-label="Close tab">×</i></button>`:''}`;
- $('content').innerHTML=V.active==='note'&&item?(V.open.kind==='shot'?renderShotNote(item):renderRecipeNote(item)):renderLog();
- const rq=$('rq');if(rq)rq.oninput=()=>{V.q=rq.value;const pos=rq.selectionStart;render();const n=$('rq');n.focus();n.setSelectionRange(pos,pos)};
- $('files').innerHTML=`<h3>Espresso / Recipes</h3>${recList().map(r=>`<button class="file${V.open?.id===r.id&&V.active==='note'?' on':''}" data-recipe="${esc(r.id)}">${r.fav?'★ ':''}${esc(r.name)}.md</button>`).join('')}<h3>Espresso / Shots</h3>${sorted().map(s=>`<button class="file${V.open?.id===s.id&&V.active==='note'?' on':''}" data-shot="${esc(s.id)}">${esc(shotName(s))}.md</button>`).join('')}`;
+ $('content').innerHTML=V.active==='note'&&item?(V.open.kind==='shot'?renderShotNote(item):V.open.kind==='bean'?renderBeanNote(item):renderRecipeNote(item)):renderLog();
+ for(const [id,key] of [['rq','q'],['bq','bq']]){const inp=$(id);if(inp)inp.oninput=()=>{V[key]=inp.value;const pos=inp.selectionStart;render();const n=$(id);n.focus();n.setSelectionRange(pos,pos)}}
+ $('files').innerHTML=`<h3>Espresso / Beans</h3>${beanNotes.map(b=>`<button class="file${V.open?.id===b.id&&V.active==='note'?' on':''}" data-bean="${esc(b.id)}">${esc(b.name)}.md</button>`).join('')}<h3>Espresso / Recipes</h3>${recList().map(r=>`<button class="file${V.open?.id===r.id&&V.active==='note'?' on':''}" data-recipe="${esc(r.id)}">${r.fav?'★ ':''}${esc(r.name)}.md</button>`).join('')}<h3>Espresso / Shots</h3>${sorted().map(s=>`<button class="file${V.open?.id===s.id&&V.active==='note'?' on':''}" data-shot="${esc(s.id)}">${esc(shotName(s))}.md</button>`).join('')}`;
 }
 const openNote=(kind,id)=>{V.open={kind,id};V.active='note';render();$('content').scrollTop=0};
 
 /* shot modal */
-const F={Bean:'bean',Roaster:'roaster',Roast:'roastDate',Grinder:'grinder',Grind:'grind',Dose:'dose',Yield:'yield',Time:'time',Temp:'temp',Sweet:'sweet',Acid:'acid',Body:'body',Finish:'finish',Notes:'notes'};
+const F={Grinder:'grinder',Machine:'machine',Grind:'grind',Dose:'dose',Yield:'yield',Time:'time',Temp:'temp',Sweet:'sweet',Acid:'acid',Body:'body',Finish:'finish',Notes:'notes'};
 let bal=0,rate=7,timerId=null,t0=0,elapsed=0;const C=2*Math.PI*86;
 $('winArc').setAttribute('stroke-dasharray',`${C*(T_MAX-T_MIN)/45} ${C}`);$('winArc').setAttribute('stroke-dashoffset',`${-C*T_MIN/45}`);
 $('stars').innerHTML=Array.from({length:10},(_,i)=>`<button type="button" data-r="${i+1}" aria-label="${i+1} out of 10">${i+1}</button>`).join('');
@@ -382,28 +452,37 @@ function sync(){
  $('progArc').setAttribute('stroke-dasharray',`${C*Math.min(shown,45)/45} ${C}`);
  const h=hintFor(timerId?0:t,bal);$('hint').className='hint'+(h.ok?' ok':'');$('hint').innerHTML=`<b>${esc(h.h)}</b>${esc(h.p)}`;
 }
-function openShot(drink){
- const last=sorted()[0]||{};
- const v={bean:last.bean||'',roaster:last.roaster||'',roastDate:last.roastDate||'',grinder:last.grinder||'Niche Zero',grind:last.grind||'',dose:last.dose||18,yield:'',time:'',temp:last.temp||93,sweet:3,acid:3,body:3,finish:3,notes:''};
- Object.entries(F).forEach(([k,key])=>$('f'+k).value=v[key]);bal=0;rate=7;
+const NEWB='__new__';let prevBean='';
+function fillBeans(sel){const bl=beans(),act=bl.filter(b=>b.status!=='finished'),done=bl.filter(b=>b.status==='finished');const o=b=>`<option value="${esc(b.name)}">${esc(b.name)}${b.roaster?' · '+esc(b.roaster):''}</option>`;
+ $('fBean').innerHTML=(bl.length?'':'<option value="">No beans yet: add one</option>')+act.map(o).join('')+(done.length?`<optgroup label="Finished">${done.map(o).join('')}</optgroup>`:'')+`<option value="${NEWB}">+ Add new bean…</option>`;
+ if(sel!=null)$('fBean').value=sel;prevBean=$('fBean').value;beanInfo()}
+function beanInfo(){const b=beans().find(x=>x.name===$('fBean').value);if(!b){$('bInfo').textContent='';return}const d=daysOff(b.roastDate);
+ $('bInfo').textContent=[b.roaster,b.origin,b.level?b.level+' roast':'',d!=null?d+' days off roast':'',b.left!=null?`≈ ${Math.round(b.left)} g left`:''].filter(Boolean).join(' · ')}
+function openShot(drink,bean){
+ const last=sorted()[0]||{},bl=beans();
+ const pick=bl.find(b=>same(b.name,bean||last.bean)&&(bean||b.status!=='finished'))||bl.find(b=>b.status!=='finished');
+ const v={grinder:settings.grinder||last.grinder||'',machine:settings.machine||'',grind:(pick&&pick.list[0]?.grind)||last.grind||'',dose:last.dose||18,yield:'',time:'',temp:last.temp||93,sweet:3,acid:3,body:3,finish:3,notes:''};
+ Object.entries(F).forEach(([k,key])=>$('f'+k).value=v[key]);bal=0;rate=7;fillBeans(pick?pick.name:'');
  $('fDrink').innerHTML=`<option>${STRAIGHT}</option>`+recList().map(r=>`<option value="${esc(r.name)}">${r.fav?'★ ':''}${esc(r.name)}</option>`).join('');
  $('fDrink').value=drink||STRAIGHT;$('mTitle').textContent=drink?`Make ${drink}`:'Log espresso shot';
- $('beanList').innerHTML=beans().map(b=>`<option value="${esc(b.name)}">`).join('');
  stopTimer(true);$('tStart').textContent='Start';$('veil').classList.add('on');sync();setTimeout(()=>$('tStart').focus(),30);
 }
-function closeAll(){stopTimer(false);$('veil').classList.remove('on');$('rveil').classList.remove('on')}
+function closeAll(){stopTimer(false);document.querySelectorAll('.veil').forEach(v=>v.classList.remove('on'))}
+function closeTop(){const open=[...document.querySelectorAll('.veil.on')];if(!open.length)return;const top=open.find(v=>v.classList.contains('top'))||open[0];if(top.id==='veil')stopTimer(false);top.classList.remove('on')}
 function stopTimer(reset){if(timerId){clearInterval(timerId);timerId=null;if(!reset)$('fTime').value=elapsed.toFixed(1)}if(reset)elapsed=0;$('tStart').textContent=elapsed&&!reset?'Restart':'Start';sync()}
 $('tStart').onclick=()=>{if(timerId){stopTimer(false);return}elapsed=0;t0=performance.now();$('fTime').value='';timerId=setInterval(()=>{elapsed=(performance.now()-t0)/1000;sync()},100);$('tStart').textContent='Stop'};
 $('tReset').onclick=()=>{stopTimer(true);$('fTime').value='';sync()};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){bal=+b.dataset.b;sync()}};
 $('stars').onclick=e=>{const b=e.target.closest('button');if(b){rate=+b.dataset.r;sync()}};
-$('form').addEventListener('input',e=>{if(e.target.id==='fBean'){const b=beans().find(x=>x.name===e.target.value);if(b){$('fRoaster').value=b.roaster;$('fRoast').value=b.roastDate;$('fGrind').value=b.list[0].grind}}sync()});
-$('bestBtn').onclick=()=>{const b=beans().find(x=>x.name===$('fBean').value);if(!b){toast('No shots of this bean yet');return}const s=b.best;$('fGrinder').value=s.grinder;$('fGrind').value=s.grind;$('fDose').value=s.dose;$('fYield').value=s.yield;$('fTemp').value=s.temp;sync();toast(`Loaded ${s.rating}/10 recipe`)};
+$('form').addEventListener('input',()=>sync());
+$('fBean').addEventListener('change',()=>{const sel=$('fBean');if(sel.value===NEWB){sel.value=prevBean;openBean(null,b=>{fillBeans(b.name)});return}prevBean=sel.value;const b=beans().find(x=>x.name===sel.value);if(b&&b.list[0])$('fGrind').value=b.list[0].grind;beanInfo()});
+$('bestBtn').onclick=()=>{const b=beans().find(x=>x.name===$('fBean').value);if(!b||!b.best){toast('No shots of this bean yet');return}const s=b.best;$('fGrinder').value=s.grinder;$('fGrind').value=s.grind;$('fDose').value=s.dose;$('fYield').value=s.yield;$('fTemp').value=s.temp;sync();toast(`Loaded ${s.rating}/10 recipe`)};
 $('form').onsubmit=e=>{e.preventDefault();if(timerId)stopTimer(false);
  const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
- const s={id:'u'+Date.now(),date:d.toISOString().slice(0,16).replace('T',' '),drink:$('fDrink').value,balance:bal,rating:rate};
+ const bn=beans().find(x=>x.name===$('fBean').value);
+ if(!bn){$('fBean').focus();toast('Choose a bean, or add a new one');return}
+ const s={id:'u'+Date.now(),date:d.toISOString().slice(0,16).replace('T',' '),drink:$('fDrink').value,balance:bal,rating:rate,bean:bn.name,roaster:bn.roaster,roastDate:bn.roastDate};
  Object.entries(F).forEach(([k,key])=>{const v=$('f'+k).value.trim();s[key]=['dose','yield','time','temp','sweet','acid','body','finish'].includes(key)?(+v||0):v});
- if(!s.bean){$('fBean').focus();toast('Add a bean name first');return}
  shots.push(s);save();closeAll();render();toast('Shot saved to Espresso/Shots');
 };
 
@@ -425,10 +504,31 @@ $('rform').onsubmit=e=>{e.preventDefault();const r=readR();if(!r.name){$('rName'
  save();closeAll();V.page='recipes';render();toast(editing?'Recipe updated':'Recipe saved to Espresso/Recipes');
 };
 
+/* bean modal */
+let bEditing=null,bAfter=null;
+function openBean(b,after){bEditing=b&&b.note?b:null;bAfter=after||null;const d=b||{name:'',roaster:'',origin:'',process:'',level:'Medium',roastDate:'',bagG:'',flavor:[],status:'active'};
+ $('bTitle').textContent=bEditing?`Edit ${d.name}`:'Add new bean';$('bSave').textContent=bEditing?'Save bean':'Add bean';
+ $('bName').value=d.name;$('bRoaster').value=d.roaster||'';$('bOrigin').value=d.origin||'';$('bProcess').value=d.process||'';$('bLevel').value=d.level||'';$('bDate').value=d.roastDate||'';$('bBag').value=d.bagG||'';$('bFlavor').value=(d.flavor||[]).join(', ');$('bStatus').value=d.status||'active';
+ $('bStatusWrap').style.display=bEditing?'':'none';
+ $('roasterList').innerHTML=[...new Set(beanNotes.map(x=>x.roaster).filter(Boolean))].map(r=>`<option value="${esc(r)}">`).join('');
+ $('bveil').classList.add('on');setTimeout(()=>$('bName').focus(),30)}
+$('bform').onsubmit=e=>{e.preventDefault();
+ const d={name:$('bName').value.trim(),roaster:$('bRoaster').value.trim(),origin:$('bOrigin').value.trim(),process:$('bProcess').value.trim(),level:$('bLevel').value,roastDate:$('bDate').value,bagG:+$('bBag').value||0,flavor:$('bFlavor').value.split(',').map(x=>x.trim()).filter(Boolean),status:bEditing?$('bStatus').value:'active'};
+ if(!d.name){$('bName').focus();toast('Give the bean a name');return}
+ if(beanNotes.some(x=>same(x.name,d.name)&&(!bEditing||x.id!==bEditing.id))){toast(`You already have a bean called ${d.name}`);return}
+ if(bEditing){const i=beanNotes.findIndex(x=>x.id===bEditing.id),old=beanNotes[i].name;beanNotes[i]={...beanNotes[i],...d};if(old!==d.name)shots.forEach(s=>{if(s.bean===old)s.bean=d.name})}
+ else beanNotes.push({id:'b'+Date.now(),...d});
+ save();$('bveil').classList.remove('on');const cb=bAfter;bAfter=null;if(cb)cb(d);render();toast(bEditing?'Bean updated':`Bean added: ${d.name}`)};
+
+/* settings */
+function openSettings(){$('sGrinder').value=settings.grinder||'';$('sMachine').value=settings.machine||'';$('sveil').classList.add('on');setTimeout(()=>$('sGrinder').focus(),30)}
+$('sform').onsubmit=e=>{e.preventDefault();settings={grinder:$('sGrinder').value.trim(),machine:$('sMachine').value.trim()};save();$('sveil').classList.remove('on');render();toast('Settings saved')};
+$('ribbonSet').onclick=openSettings;
+
 /* events */
 $('app').addEventListener('click',e=>{
  const t=e.target;
- if(t.closest('[data-close]')){closeAll();return}
+ if(t.closest('[data-close]')){const v=t.closest('.veil');if(v.id==='veil')stopTimer(false);v.classList.remove('on');return}
  if(t.closest('.modal'))return;
  const g=(a)=>t.closest(`[data-${a}]`)?.getAttribute(`data-${a}`);
  let v;
@@ -436,21 +536,26 @@ $('app').addEventListener('click',e=>{
  if((v=g('tabsel'))){V.active=v;render();return}
  if((v=g('star'))){e.preventDefault();const r=recipes.find(x=>x.id===v);r.fav=!r.fav;save();render();toast(r.fav?`${r.name} added to favourites`:`${r.name} removed from favourites`);return}
  if((v=g('make'))){openShot(v);return}
+ if((v=g('pull'))){openShot(null,v);return}
+ if((v=g('bedit'))){openBean(beans().find(x=>x.id===v));return}
+ if((v=g('bsave'))){const b=beans().find(x=>x.name===v);openBean({...b,note:false});return}
+ if((v=g('bstatus'))){const b=beanNotes.find(x=>x.id===v);b.status=b.status==='finished'?'active':'finished';save();render();toast(b.status==='finished'?`${b.name} marked finished`:`${b.name} is back in rotation`);return}
+ if((v=g('bean'))){e.preventDefault();openNote('bean',v);return}
  if((v=g('edit'))){openRecipe(recipes.find(x=>x.id===v));return}
  if((v=g('recipe'))){e.preventDefault();openNote('recipe',v);return}
  if((v=g('shot'))){openNote('shot',v);return}
  if((v=g('page'))){V.page=v;render();return}
- if((v=g('act'))){if(v==='log')openShot();else if(v==='newr')openRecipe();else if(v==='fav'){V.favOnly=!V.favOnly;render()}}
+ if((v=g('act'))){if(v==='log')openShot();else if(v==='newr')openRecipe();else if(v==='newb')openBean();else if(v==='settings')openSettings();else if(v==='done'){V.showDone=!V.showDone;render()}else if(v==='fav'){V.favOnly=!V.favOnly;render()}}
 });
-document.querySelectorAll('.veil').forEach(vl=>vl.addEventListener('click',e=>{if(e.target===vl)closeAll()}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+document.querySelectorAll('.veil').forEach(vl=>vl.addEventListener('click',e=>{if(e.target===vl){if(vl.id==='veil')stopTimer(false);vl.classList.remove('on')}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTop()});
 $('ribbonLog').onclick=()=>{V.active='log';render()};
 let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1800)}
 const sizeApp=()=>{const w=$('app').getBoundingClientRect().width||window.innerWidth;$('app').classList.toggle('m',w<=700);$('app').classList.toggle('md',w>700&&w<=1000)};
 if(window.ResizeObserver){const appRO=new ResizeObserver(sizeApp);appRO.observe($('app'))}
 window.addEventListener('resize',sizeApp);
 $('phoneBtn').onclick=()=>{const on=$('stage').classList.toggle('phone');$('phoneBtn').setAttribute('aria-pressed',on);$('phoneBtn').textContent=on?'Desktop view':'Phone view';sizeApp()};
-$('resetBtn').onclick=()=>{shots=sampleShots();recipes=sampleRecipes().map((r,i)=>({id:'r'+i,...r}));save();V.open=null;V.active='log';render();toast('Sample data restored')};
+$('resetBtn').onclick=()=>{shots=sampleShots();recipes=sampleRecipes().map((r,i)=>({id:'r'+i,...r}));beanNotes=sampleBeans();settings={grinder:'Niche Zero',machine:'Breville Bambino Plus'};save();V.open=null;V.active='log';render();toast('Sample data restored')};
 sizeApp();render();
 }
 </script>
