@@ -1,9 +1,9 @@
 {
   "id": "espresso-log",
   "name": "Espresso Log",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minAppVersion": "1.4.0",
-  "description": "Log espresso shots with a timer, dial-in hints and taste ratings, and keep favourite drink recipes like cortados, cappuccinos and peppermint mochas.",
+  "description": "Log espresso shots with a timer, dial-in hints and taste ratings, track your beans and equipment, and keep favourite drink recipes.",
   "author": "bearbaitdesigns",
   "authorUrl": "https://github.com/bearbaitdesigns",
   "isDesktopOnly": false

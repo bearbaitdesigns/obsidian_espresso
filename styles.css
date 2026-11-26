@@ -167,7 +167,10 @@ body.is-phone .esp-recipe-modal .esp-body { grid-template-columns: minmax(0, 1fr
 .esp-view { padding: 0; }
 .esp-page { max-width: 1180px; margin: 0 auto; padding: 24px clamp(14px, 3vw, 36px) 48px; }
 .esp-page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 14px; }
-.esp-page-head h1 { margin: 0; font-size: 1.8em; line-height: 1.1; flex: 1 1 auto; }
+.esp-title { flex: 1 1 auto; min-width: 0; }
+.esp-page-head h1 { margin: 0; font-size: 1.8em; line-height: 1.1; }
+.esp-gear-line { background: none; box-shadow: none; padding: 0; height: auto; color: var(--text-muted); font-size: var(--font-ui-small); text-align: left; }
+.esp-gear-line:hover { color: var(--text-accent); background: none; }
 .esp-tabs { display: flex; background: var(--background-secondary); border-radius: var(--radius-m); padding: 3px; gap: 2px; }
 .esp-tabs button { background: none; box-shadow: none; min-height: 34px; padding: 0 16px; }
 .esp-tabs button.is-active { background: var(--background-primary); box-shadow: var(--shadow-s); color: var(--text-normal); font-weight: 600; }
@@ -260,6 +263,19 @@ body.is-phone .esp-tabs button { min-height: 42px; }
 .esp-layer-foam { background: var(--esp-foam); border-top: 1px solid var(--background-modifier-border); }
 
 @media (max-width: 600px) {
-  .esp-page-head h1 { font-size: 1.5em; flex-basis: 100%; }
+  .esp-page-head h1 { font-size: 1.5em; }
+  .esp-title { flex-basis: 100%; }
   .esp-page-actions { margin-left: auto; }
 }
+
+/* ---------- beans ---------- */
+.esp-bean-info { margin-top: 4px; min-height: 1.2em; }
+.esp-bean-top b { cursor: pointer; }
+.esp-bean-stock { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 6px; }
+.esp-bag { height: 6px; border-radius: 3px; background: var(--background-modifier-border); overflow: hidden; margin: 4px 0 2px; }
+.esp-bag-fill { height: 100%; background: var(--esp-bal); border-radius: 3px; }
+.esp-bean .esp-chips { margin-top: 6px; }
+.esp-bean .esp-recipe-actions { margin-top: 10px; }
+.esp-bean.is-finished { opacity: 0.65; }
+.esp-recipe-grid .esp-bean { margin: 0; }
+.esp-bean-modal { width: min(560px, 96vw); }

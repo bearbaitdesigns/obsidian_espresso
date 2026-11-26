@@ -1,16 +1,18 @@
 # Espresso Log for Obsidian
 
-Track espresso settings, time your shots, rate how they taste and keep your favourite drink recipes, right inside your vault. Works on desktop and mobile.
+Track espresso settings, time your shots, rate how they taste, keep tabs on your beans and equipment, and save your favourite drink recipes, right inside your vault. Works on desktop and mobile.
 
 By **bearbaitdesigns** · MIT licensed
 
 ## Features
 
-- **Full-page Espresso Log.** Opens as a tab in the main editor area (not the sidebar) with **Shots** and **Recipes** sections and a row of your favourite drinks along the top.
+- **Full-page Espresso Log.** Opens as a tab in the main editor area (not the sidebar) with **Shots**, **Beans** and **Recipes** sections and a row of your favourite drinks along the top.
 - **Log shot modal** with a built-in shot timer. The ring shades your target window (25–32 s by default) and fills in the shot time when you stop it.
 - **Live brew ratio and dial-in hint.** Combines shot time with a sour / balanced / bitter taste call to suggest grinding finer or coarser, pulling longer or shorter, or changing the water temperature.
 - **Taste ratings:** sweetness, acidity, body and finish (1–5) plus an overall rating (1–10 or 1–5).
-- **Smart prefill:** reuses your last bean, grinder, dose and temperature. Picking a known bean fills its roaster, roast date and last grind, and **Repeat best for bean** loads that bean's highest-rated recipe.
+- **Beans.** Add each bag with roaster, origin, process, roast level, roast date, bag size and flavour notes. Pick it from a list when you log a shot (or add a new one right there). Bean cards show days off roast, roughly how much coffee is left, your best recipe and a strip of shot times. Mark a bag finished when it runs out.
+- **Equipment.** Set your grinder and espresso machine once in settings; every new shot records them.
+- **Smart prefill:** reuses your last bean, dose and temperature and that bean's last grind. **Repeat best for bean** loads the bean's highest-rated recipe.
 - **Drink recipes with favourites.** Save drinks like a cortado, cappuccino or peppermint mocha with shots, milk and texture, hot water, syrups, toppings, cup size and steps. Star the ones you love, search them, and tap **Make it** to log a shot for that drink. Each card shows a little cup layered to the recipe, how often you've made it, and when.
 - **Starter recipes:** cortado, cappuccino, flat white, latte, macchiato, Americano, peppermint mocha and iced latte, added with one click.
 - **Shots page:** totals, average rating and your most-made drink, a card per bean with days off roast, best recipe and a strip of shot times coloured by taste, plus recent shots.
@@ -20,7 +22,7 @@ By **bearbaitdesigns** · MIT licensed
 ## Usage
 
 - Click the coffee cup in the ribbon, or run **Espresso Log: Open Espresso Log**.
-- Other commands: **Log espresso shot**, **Log shot using last settings**, **New drink recipe**, **Open drink recipes** and **Add starter drink recipes**.
+- Other commands: **Log espresso shot**, **Add new bean**, **Open beans**, **Log shot using last settings**, **New drink recipe**, **Open drink recipes** and **Add starter drink recipes**.
 - In the log form, <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> saves.
 
 ### `espresso-shots` block
@@ -41,7 +43,11 @@ Options (all optional):
 | `drink`      | Only shots made for this drink                                 |
 | `min_rating` | Only shots rated at least this                                 |
 | `limit`      | Max rows (default 50)                                          |
-| `view`       | `beans` for bean cards, `recipes` or `favorites` for recipe cards |
+| `view`       | `beans` for bean cards (add `status: all` to include finished), `recipes` or `favorites` for recipe cards |
+
+### `espresso-bean` block
+
+Bean notes include an empty `espresso-bean` block that renders the note's own bean card. Use `name: Guji Natural` to show a bean in any other note.
 
 ### `espresso-recipe` block
 
@@ -58,6 +64,7 @@ bean: "Guji Natural"
 roaster: "Hilltop Roasters"
 roast_date: 2026-11-14
 grinder: "Niche Zero"
+machine: "Breville Bambino Plus"
 grind: "11"
 dose: 18
 yield: 40
@@ -72,6 +79,28 @@ finish: 4
 rating: 9
 tags:
   - espresso
+---
+```
+
+### Bean note format
+
+```yaml
+---
+type: espresso-bean
+name: "Guji Natural"
+roaster: "Hilltop Roasters"
+origin: "Ethiopia"
+process: "Natural"
+roast_level: "Light"
+roast_date: 2026-11-14
+bag_g: 250
+flavor_notes:
+  - "Blueberry"
+  - "Cocoa"
+status: active          # active | finished
+tags:
+  - espresso
+  - bean
 ---
 ```
 
@@ -103,11 +132,11 @@ tags:
 ---
 ```
 
-Any note with `type: espresso-shot` or `type: espresso-recipe` counts, wherever it lives, so you can edit or move notes freely. A shot counts toward a recipe when its `drink` matches the recipe's `name`.
+Any note with `type: espresso-shot`, `espresso-bean` or `espresso-recipe` counts, wherever it lives, so you can edit or move notes freely. A shot counts toward a recipe when its `drink` matches the recipe's `name`.
 
 ## Settings
 
-Shots and recipes folders, default grinder, dose and water temperature, target time window, rating scale, whether to open a shot note after saving, and a button to add the starter recipes.
+Grinder and espresso machine; shots, beans and recipes folders; default dose and water temperature; target time window, rating scale, whether to open a shot note after saving, and a button to add the starter recipes.
 
 ## Install
 

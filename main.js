@@ -28,6 +28,10 @@ const {
 const VIEW_TYPE = "espresso-log-view";
 const SHOT_TYPE = "espresso-shot";
 const RECIPE_TYPE = "espresso-recipe";
+const BEAN_TYPE = "espresso-bean";
+const NEW_BEAN = "__new_bean__";
+const ROAST_LEVELS = ["Light", "Medium-light", "Medium", "Medium-dark", "Dark"];
+const PROCESSES = ["Washed", "Natural", "Honey", "Anaerobic", "Wet-hulled", "Blend"];
 const CHANGED = "espresso-log:changed";
 const BALANCE = { sour: -1, balanced: 0, bitter: 1 };
 const BALANCE_NAME = { "-1": "Sour", "0": "Balanced", "1": "Bitter" };
@@ -39,7 +43,9 @@ const FOAM_SHARE = { "thin microfoam": 0.08, "light microfoam": 0.12, microfoam:
 const DEFAULT_SETTINGS = {
   shotsFolder: "Espresso/Shots",
   recipesFolder: "Espresso/Recipes",
-  defaultGrinder: "",
+  beansFolder: "Espresso/Beans",
+  grinder: "",
+  machine: "",
   defaultDose: 18,
   defaultTemp: 93,
   targetMin: 25,
@@ -117,22 +123,6 @@ function dialInHint(time, balance, min, max) {
   return { ok: true, title: "Dialed in", text: "Time and taste both land. Keep this recipe." };
 }
 
-function groupByBean(shots) {
-  const map = new Map();
-  for (const s of shots) {
-    if (!map.has(s.bean)) map.set(s.bean, []);
-    map.get(s.bean).push(s);
-  }
-  return [...map].map(([name, list]) => ({
-    name,
-    list,
-    roaster: list[0].roaster,
-    roastDate: list[0].roastDate,
-    avg: list.reduce((a, s) => a + s.rating, 0) / list.length,
-    best: [...list].sort((a, b) => b.rating - a.rating || b.date.localeCompare(a.date))[0],
-  }));
-}
-
 function recipeSummary(r) {
   const parts = [`${r.shots || 0} shot${r.shots === 1 ? "" : "s"}`];
   if (r.waterMl) parts.push(`${r.waterMl} ml water`);
@@ -163,6 +153,28 @@ function recipeFrontmatter(r) {
   return lines.join("\n");
 }
 
+function beanFrontmatter(b) {
+  const flavor = toList(b.flavor);
+  return [
+    "---",
+    `type: ${BEAN_TYPE}`,
+    `name: ${yamlStr(b.name)}`,
+    `roaster: ${yamlStr(b.roaster || "")}`,
+    `origin: ${yamlStr(b.origin || "")}`,
+    `process: ${yamlStr(b.process || "")}`,
+    `roast_level: ${yamlStr(b.roastLevel || "")}`,
+    b.roastDate ? `roast_date: ${b.roastDate}` : "roast_date:",
+    `bag_g: ${num(b.bagG)}`,
+    flavor.length ? "flavor_notes:" : "flavor_notes: []",
+    ...flavor.map((f) => `  - ${yamlStr(f)}`),
+    `status: ${b.status === "finished" ? "finished" : "active"}`,
+    "tags:",
+    "  - espresso",
+    "  - bean",
+    "---",
+  ].join("\n");
+}
+
 /* ---------- plugin ---------- */
 
 module.exports = class EspressoLogPlugin extends Plugin {
@@ -175,12 +187,15 @@ module.exports = class EspressoLogPlugin extends Plugin {
 
     this.addCommand({ id: "open-dashboard", name: "Open Espresso Log", callback: () => this.activateView() });
     this.addCommand({ id: "open-recipes", name: "Open drink recipes", callback: () => this.activateView("recipes") });
+    this.addCommand({ id: "open-beans", name: "Open beans", callback: () => this.activateView("beans") });
+    this.addCommand({ id: "new-bean", name: "Add new bean", callback: () => new BeanModal(this.app, this).open() });
     this.addCommand({ id: "log-shot", name: "Log espresso shot", callback: () => this.openLogModal() });
     this.addCommand({ id: "repeat-last-shot", name: "Log shot using last settings", callback: () => this.openLogModal({ repeatLast: true }) });
     this.addCommand({ id: "new-recipe", name: "New drink recipe", callback: () => new RecipeModal(this.app, this).open() });
     this.addCommand({ id: "add-starter-recipes", name: "Add starter drink recipes", callback: () => this.addStarterRecipes() });
 
     this.registerMarkdownCodeBlockProcessor("espresso-shots", (source, el, ctx) => ctx.addChild(new ShotsTable(el, this, source)));
+    this.registerMarkdownCodeBlockProcessor("espresso-bean", (source, el, ctx) => ctx.addChild(new BeanBlock(el, this, source, ctx.sourcePath)));
     this.registerMarkdownCodeBlockProcessor("espresso-recipe", (source, el, ctx) => ctx.addChild(new RecipeBlock(el, this, source, ctx.sourcePath)));
 
     this.addSettingTab(new EspressoSettingTab(this.app, this));
@@ -193,6 +208,8 @@ module.exports = class EspressoLogPlugin extends Plugin {
 
   async loadSettings() {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    if (!this.settings.grinder && this.settings.defaultGrinder) this.settings.grinder = this.settings.defaultGrinder;
+    delete this.settings.defaultGrinder;
   }
 
   async saveSettings() {
@@ -220,6 +237,7 @@ module.exports = class EspressoLogPlugin extends Plugin {
         roaster: String(fm.roaster || ""),
         roastDate: fm.roast_date ? String(fm.roast_date) : "",
         grinder: String(fm.grinder || ""),
+        machine: String(fm.machine || ""),
         grind: fm.grind == null ? "" : String(fm.grind),
         dose: num(fm.dose),
         yield: num(fm.yield),
@@ -233,6 +251,97 @@ module.exports = class EspressoLogPlugin extends Plugin {
         rating: num(fm.rating),
       }))
       .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  /** Saved beans plus any bean names that only appear on shots. Active first. */
+  getBeans(shots = this.getShots()) {
+    const map = new Map();
+    for (const [file, fm] of this.frontmatterOf(BEAN_TYPE)) {
+      const name = String(fm.name || file.basename);
+      map.set(name.toLowerCase(), {
+        file,
+        name,
+        roaster: String(fm.roaster || ""),
+        origin: String(fm.origin || ""),
+        process: String(fm.process || ""),
+        roastLevel: String(fm.roast_level || ""),
+        roastDate: fm.roast_date ? String(fm.roast_date) : "",
+        bagG: num(fm.bag_g),
+        flavor: toList(fm.flavor_notes),
+        status: same(fm.status, "finished") ? "finished" : "active",
+        added: file.stat ? file.stat.ctime : 0,
+      });
+    }
+    for (const s of shots) {
+      const k = s.bean.toLowerCase();
+      if (!map.has(k)) {
+        map.set(k, { file: null, name: s.bean, roaster: s.roaster, origin: "", process: "", roastLevel: "", roastDate: s.roastDate, bagG: 0, flavor: [], status: "active", added: 0 });
+      }
+    }
+    return [...map.values()]
+      .map((b) => {
+        const list = shots.filter((s) => same(s.bean, b.name));
+        const used = list.reduce((a, s) => a + s.dose, 0);
+        return {
+          ...b,
+          list,
+          avg: list.length ? list.reduce((a, s) => a + s.rating, 0) / list.length : 0,
+          best: list.length ? [...list].sort((x, y) => y.rating - x.rating || y.date.localeCompare(x.date))[0] : null,
+          used,
+          left: b.bagG ? Math.max(0, b.bagG - used) : null,
+          lastShot: list[0] ? list[0].date : "",
+        };
+      })
+      .sort(
+        (a, b) =>
+          Number(a.status === "finished") - Number(b.status === "finished") ||
+          b.lastShot.localeCompare(a.lastShot) ||
+          b.added - a.added ||
+          a.name.localeCompare(b.name)
+      );
+  }
+
+  async createBean(b) {
+    const path = await this.uniquePath(this.settings.beansFolder || "Espresso/Beans", safeName(b.name));
+    const body = ["", "```espresso-bean", "```", "", "## Notes", b.notes || "", "", "## Shots", "```espresso-shots", `bean: ${b.name}`, "```", ""].join("\n");
+    const file = await this.app.vault.create(path, beanFrontmatter(b) + "\n" + body);
+    new Notice(`Bean added: ${b.name}`);
+    return file;
+  }
+
+  async updateBean(file, b) {
+    await this.app.fileManager.processFrontMatter(file, (fm) => {
+      fm.type = BEAN_TYPE;
+      fm.name = b.name;
+      fm.roaster = b.roaster || "";
+      fm.origin = b.origin || "";
+      fm.process = b.process || "";
+      fm.roast_level = b.roastLevel || "";
+      fm.roast_date = b.roastDate || null;
+      fm.bag_g = num(b.bagG);
+      fm.flavor_notes = toList(b.flavor);
+      fm.status = b.status === "finished" ? "finished" : "active";
+    });
+    if (safeName(b.name) !== file.basename) {
+      const target = normalizePath(`${file.parent ? file.parent.path : ""}/${safeName(b.name)}.md`);
+      if (!this.app.vault.getAbstractFileByPath(target)) await this.app.fileManager.renameFile(file, target);
+    }
+    new Notice(`Bean updated: ${b.name}`);
+  }
+
+  async setBeanStatus(file, status) {
+    await this.app.fileManager.processFrontMatter(file, (fm) => {
+      fm.status = status;
+    });
+  }
+
+  openSettings() {
+    try {
+      this.app.setting.open();
+      this.app.setting.openTabById(this.manifest.id);
+    } catch (e) {
+      new Notice("Open Settings → Espresso Log to set your grinder and machine");
+    }
   }
 
   /** All drink recipes: favourites first, then most made. */
@@ -307,6 +416,7 @@ module.exports = class EspressoLogPlugin extends Plugin {
     const balKey = s.balance < 0 ? "sour" : s.balance > 0 ? "bitter" : "balanced";
     const hint = dialInHint(s.time, s.balance, this.settings.targetMin, this.settings.targetMax);
     const recipe = s.drink && s.drink !== STRAIGHT ? this.getRecipes().find((r) => same(r.name, s.drink)) : null;
+    const beanNote = this.getBeans([]).find((b) => b.file && same(b.name, s.bean));
     const lines = [
       "---",
       `type: ${SHOT_TYPE}`,
@@ -316,6 +426,7 @@ module.exports = class EspressoLogPlugin extends Plugin {
       `roaster: ${yamlStr(s.roaster)}`,
       s.roastDate ? `roast_date: ${s.roastDate}` : "roast_date:",
       `grinder: ${yamlStr(s.grinder)}`,
+      `machine: ${yamlStr(s.machine)}`,
       `grind: ${yamlStr(s.grind)}`,
       `dose: ${s.dose}`,
       `yield: ${s.yield}`,
@@ -332,7 +443,8 @@ module.exports = class EspressoLogPlugin extends Plugin {
       "  - espresso",
       "---",
       "",
-      `**Recipe:** ${s.dose} g → ${s.yield} g in ${s.time} s at ${s.temp} °C, grind ${s.grind || "–"} on ${s.grinder || "grinder"}`,
+      `**Recipe:** ${s.dose} g → ${s.yield} g in ${s.time} s at ${s.temp} °C, grind ${s.grind || "–"} on ${s.grinder || "grinder"}${s.machine ? `, pulled on ${s.machine}` : ""}`,
+      beanNote ? `**Bean:** [[${beanNote.file.basename}|${beanNote.name}]]` : "",
       recipe ? `**Drink:** [[${recipe.file.basename}|${recipe.name}]]` : "",
       "",
       "## Tasting notes",
@@ -435,7 +547,7 @@ class ShotModal extends Modal {
     const { contentEl, modalEl } = this;
     const S = this.plugin.settings;
     const shots = this.plugin.getShots();
-    this.beans = groupByBean(shots);
+    this.beans = this.plugin.getBeans(shots);
     const recipes = this.plugin.getRecipes(shots);
     const last = shots[0] || {};
     modalEl.addClass("esp-modal");
@@ -509,14 +621,12 @@ class ShotModal extends Modal {
     for (const r of recipes) drink.createEl("option", { text: (r.favorite ? "★ " : "") + r.name, value: r.name });
     drink.value = this.opts.drink && recipes.some((r) => r.name === this.opts.drink) ? this.opts.drink : STRAIGHT;
 
-    const bean = field("bean", "Bean", "text", { full: true });
-    const listId = `esp-beans-${stamp}`;
-    const dl = grid.createEl("datalist", { attr: { id: listId } });
-    this.beans.forEach((b) => dl.createEl("option", { attr: { value: b.name } }));
-    bean.setAttr("list", listId);
-    field("roaster", "Roaster");
-    field("roastDate", "Roast date", "date");
-    field("grinder", "Grinder");
+    const bean = field("bean", "Bean", "select", { full: true });
+    bean.addClass("dropdown");
+    this.beanInfo = bean.parentElement.createDiv("esp-bean-info esp-small esp-muted");
+    this.fillBeanOptions();
+    field("grinder", "Grinder", "text", { placeholder: "Set in settings" });
+    field("machine", "Espresso machine", "text", { placeholder: "Set in settings" });
     field("grind", "Grind setting", "text", { inputmode: "decimal" });
     field("dose", "Dose in", "number", { step: "0.1", unit: "g", inputmode: "decimal" });
     field("yield", "Yield out", "number", { step: "0.1", unit: "g", inputmode: "decimal" });
@@ -570,8 +680,8 @@ class ShotModal extends Modal {
     foot.createEl("button", { text: "Cancel" }).onclick = () => this.close();
     foot.createEl("button", { text: "Save shot", cls: "mod-cta" }).onclick = () => this.save();
     bestBtn.onclick = () => {
-      const b = this.beans.find((x) => x.name === this.f.bean.value.trim());
-      if (!b) return new Notice("No shots of this bean yet");
+      const b = this.currentBean();
+      if (!b || !b.best) return new Notice("No shots of this bean yet");
       const s = b.best;
       this.f.grinder.value = s.grinder;
       this.f.grind.value = s.grind;
@@ -582,12 +692,14 @@ class ShotModal extends Modal {
       new Notice(`Loaded ${s.rating}/${S.ratingScale} recipe`);
     };
 
-    /* prefill */
-    this.f.bean.value = last.bean || "";
-    this.f.roaster.value = last.roaster || "";
-    this.f.roastDate.value = last.roastDate || "";
-    this.f.grinder.value = last.grinder || S.defaultGrinder || "";
-    this.f.grind.value = last.grind || "";
+    /* prefill: equipment from settings, bean from the request or the last shot */
+    this.f.grinder.value = S.grinder || last.grinder || "";
+    this.f.machine.value = S.machine || last.machine || "";
+    const wanted = this.opts.bean || last.bean;
+    const pick = this.beans.find((b) => same(b.name, wanted) && (this.opts.bean || b.status !== "finished")) || this.beans.find((b) => b.status !== "finished");
+    bean.value = pick ? pick.name : "";
+    this.prevBean = bean.value;
+    this.f.grind.value = (pick && pick.list[0] && pick.list[0].grind) || last.grind || "";
     this.f.dose.value = last.dose || S.defaultDose || "";
     this.f.temp.value = last.temp || S.defaultTemp || "";
     if (this.opts.repeatLast && last.file) {
@@ -595,14 +707,24 @@ class ShotModal extends Modal {
       if (last.drink) drink.value = recipes.some((r) => r.name === last.drink) ? last.drink : STRAIGHT;
     }
 
-    bean.addEventListener("input", () => {
-      const b = this.beans.find((x) => x.name === bean.value.trim());
-      if (b) {
-        this.f.roaster.value = b.roaster;
-        this.f.roastDate.value = b.roastDate;
-        this.f.grind.value = b.list[0].grind;
+    bean.addEventListener("change", () => {
+      if (bean.value === NEW_BEAN) {
+        bean.value = this.prevBean;
+        new BeanModal(this.app, this.plugin, null, (b) => {
+          this.beans.unshift({ ...b, file: null, list: [], avg: 0, best: null, used: 0, left: b.bagG || null, lastShot: "", status: "active" });
+          this.fillBeanOptions();
+          bean.value = b.name;
+          this.prevBean = b.name;
+          this.showBeanInfo();
+        }).open();
+        return;
       }
+      this.prevBean = bean.value;
+      const b = this.currentBean();
+      if (b && b.list[0]) this.f.grind.value = b.list[0].grind;
+      this.showBeanInfo();
     });
+    this.showBeanInfo();
     contentEl.addEventListener("input", () => this.sync());
     this.scope.register(["Mod"], "Enter", () => {
       this.save();
@@ -610,6 +732,34 @@ class ShotModal extends Modal {
     });
     this.sync();
     window.setTimeout(() => (this.f.bean.value ? this.startBtn : this.f.bean).focus(), 30);
+  }
+
+  fillBeanOptions() {
+    const sel = this.f.bean;
+    sel.empty();
+    if (!this.beans.length) sel.createEl("option", { text: "No beans yet: add one", value: "" });
+    const active = this.beans.filter((b) => b.status !== "finished");
+    const done = this.beans.filter((b) => b.status === "finished");
+    const add = (parent, b) => parent.createEl("option", { text: b.roaster ? `${b.name} · ${b.roaster}` : b.name, value: b.name });
+    active.forEach((b) => add(sel, b));
+    if (done.length) {
+      const g = sel.createEl("optgroup", { attr: { label: "Finished" } });
+      done.forEach((b) => add(g, b));
+    }
+    sel.createEl("option", { text: "+ Add new bean…", value: NEW_BEAN });
+  }
+
+  currentBean() {
+    return this.beans.find((b) => b.name === this.f.bean.value) || null;
+  }
+
+  showBeanInfo() {
+    const b = this.currentBean();
+    this.beanInfo.empty();
+    if (!b) return;
+    const days = daysBetween(b.roastDate);
+    const bits = [b.roaster, b.origin, b.roastLevel ? `${b.roastLevel} roast` : "", days != null ? `${days} days off roast` : "", b.left != null ? `≈ ${Math.round(b.left)} g left` : ""];
+    this.beanInfo.setText(bits.filter(Boolean).join(" · "));
   }
 
   toggleTimer() {
@@ -656,19 +806,21 @@ class ShotModal extends Modal {
 
   async save() {
     if (this.timer) this.stopTimer(false);
-    const bean = this.f.bean.value.trim();
-    if (!bean) {
-      new Notice("Add a bean name first");
+    const b = this.currentBean();
+    if (!b) {
+      new Notice("Choose a bean, or add a new one");
       this.f.bean.focus();
       return;
     }
+    const bean = b.name;
     const shot = {
       date: moment().format("YYYY-MM-DD HH:mm"),
       drink: this.f.drink.value || STRAIGHT,
       bean,
-      roaster: this.f.roaster.value.trim(),
-      roastDate: this.f.roastDate.value,
+      roaster: b.roaster || "",
+      roastDate: b.roastDate || "",
       grinder: this.f.grinder.value.trim(),
+      machine: this.f.machine.value.trim(),
       grind: this.f.grind.value.trim(),
       dose: num(this.f.dose.value),
       yield: num(this.f.yield.value),
@@ -813,6 +965,106 @@ class RecipeModal extends Modal {
   }
 }
 
+/* ---------- bean modal (new / edit) ---------- */
+
+class BeanModal extends Modal {
+  constructor(app, plugin, bean, onSaved) {
+    super(app);
+    this.plugin = plugin;
+    this.bean = bean || null;
+    this.onSaved = onSaved || null;
+  }
+
+  onOpen() {
+    const { contentEl, modalEl } = this;
+    const b = this.bean || { status: "active", roastLevel: "Medium", flavor: [] };
+    modalEl.addClass("esp-modal", "esp-bean-modal");
+    const title = this.bean && this.bean.file ? `Edit ${b.name}` : "Add new bean";
+    if (this.setTitle) this.setTitle(title);
+    else contentEl.createEl("h2", { text: title });
+
+    const grid = contentEl.createDiv("esp-grid");
+    this.f = {};
+    const stamp = Date.now();
+    const field = (key, label, type = "text", o = {}) => {
+      const wrap = grid.createDiv("esp-field" + (o.full ? " esp-full" : "") + (o.unit ? " esp-unit" : ""));
+      const id = `esp-b-${key}-${stamp}`;
+      wrap.createEl("label", { text: label, attr: { for: id } });
+      const tag = type === "select" ? "select" : "input";
+      const input = wrap.createEl(tag, { attr: { id } });
+      if (tag === "input") input.type = type;
+      if (tag === "select") {
+        input.addClass("dropdown");
+        for (const [v, t] of o.options) input.createEl("option", { text: t, value: v });
+      }
+      if (o.list) {
+        const dl = wrap.createEl("datalist", { attr: { id: `${id}-list` } });
+        o.list.forEach((v) => dl.createEl("option", { attr: { value: v } }));
+        input.setAttr("list", `${id}-list`);
+      }
+      if (o.placeholder) input.placeholder = o.placeholder;
+      if (o.inputmode) input.setAttr("inputmode", o.inputmode);
+      if (o.unit) wrap.createEl("i", { text: o.unit });
+      this.f[key] = input;
+      return input;
+    };
+    const roasters = [...new Set(this.plugin.getBeans([]).map((x) => x.roaster).filter(Boolean))];
+    field("name", "Bean name", "text", { full: true, placeholder: "Ethiopia Guji Natural" }).value = b.name || "";
+    field("roaster", "Roaster", "text", { list: roasters }).value = b.roaster || "";
+    field("origin", "Origin", "text", { placeholder: "Ethiopia, Colombia…" }).value = b.origin || "";
+    field("process", "Process", "text", { list: PROCESSES }).value = b.process || "";
+    field("roastLevel", "Roast level", "select", { options: [["", "–"], ...ROAST_LEVELS.map((r) => [r, r])] }).value = b.roastLevel || "";
+    field("roastDate", "Roast date", "date").value = b.roastDate || "";
+    field("bagG", "Bag size", "number", { unit: "g", inputmode: "decimal" }).value = b.bagG || "";
+    field("flavor", "Flavour notes (comma separated)", "text", { full: true, placeholder: "Blueberry, cocoa, jasmine" }).value = toList(b.flavor).join(", ");
+    if (this.bean && this.bean.file) {
+      field("status", "Status", "select", { options: [["active", "Active"], ["finished", "Finished"]] }).value = b.status || "active";
+    }
+
+    const foot = contentEl.createDiv("esp-foot");
+    foot.createDiv("esp-spacer");
+    foot.createEl("button", { text: "Cancel" }).onclick = () => this.close();
+    foot.createEl("button", { text: this.bean && this.bean.file ? "Save bean" : "Add bean", cls: "mod-cta" }).onclick = async () => {
+      const d = {
+        name: this.f.name.value.trim(),
+        roaster: this.f.roaster.value.trim(),
+        origin: this.f.origin.value.trim(),
+        process: this.f.process.value.trim(),
+        roastLevel: this.f.roastLevel.value,
+        roastDate: this.f.roastDate.value,
+        bagG: num(this.f.bagG.value),
+        flavor: this.f.flavor.value.split(",").map((x) => x.trim()).filter(Boolean),
+        status: this.f.status ? this.f.status.value : "active",
+      };
+      if (!d.name) {
+        new Notice("Give the bean a name");
+        this.f.name.focus();
+        return;
+      }
+      const clash = this.plugin.getBeans([]).find((x) => x.file && same(x.name, d.name) && (!this.bean || x.file !== this.bean.file));
+      if (clash) {
+        new Notice(`You already have a bean called ${clash.name}`);
+        return;
+      }
+      try {
+        if (this.bean && this.bean.file) await this.plugin.updateBean(this.bean.file, d);
+        else await this.plugin.createBean(d);
+        this.close();
+        if (this.onSaved) this.onSaved(d);
+      } catch (e) {
+        console.error(e);
+        new Notice("Could not save bean: " + e.message);
+      }
+    };
+    this.scope.register(["Mod"], "Enter", () => false);
+    window.setTimeout(() => this.f.name.focus(), 30);
+  }
+
+  onClose() {
+    this.contentEl.empty();
+  }
+}
+
 /* ---------- shared renderers ---------- */
 
 /** A small cup drawing whose layers follow the recipe's volumes. */
@@ -912,38 +1164,66 @@ function renderTable(el, plugin, shots) {
   }
 }
 
-function renderBeanCard(el, plugin, b) {
+function renderBeanCard(el, plugin, b, { actions } = {}) {
   const S = plugin.settings;
   const [lo, hi] = [15, RING_MAX];
   const pct = (t) => Math.min(100, Math.max(0, ((t - lo) / (hi - lo)) * 100));
-  const card = el.createDiv("esp-bean");
+  const card = el.createDiv("esp-bean" + (b.status === "finished" ? " is-finished" : ""));
   const t = card.createDiv("esp-bean-top");
-  t.createEl("b", { text: b.name });
-  t.createSpan({ text: `${b.list.length} shot${b.list.length > 1 ? "s" : ""} · avg ${b.avg.toFixed(1)}` });
-  const days = daysBetween(b.roastDate);
-  const sub = [b.roaster, days != null ? `${days} days off roast` : ""].filter(Boolean).join(" · ");
+  const name = t.createEl("b", { text: b.name });
+  if (b.file) name.onclick = () => plugin.openFile(b.file);
+  t.createSpan({ text: b.list.length ? `${b.list.length} shot${b.list.length > 1 ? "s" : ""} · avg ${b.avg.toFixed(1)}` : b.status === "finished" ? "Finished" : "No shots yet" });
+  const sub = [b.roaster, b.origin, b.process, b.roastLevel ? `${b.roastLevel} roast` : ""].filter(Boolean).join(" · ");
   if (sub) card.createDiv({ cls: "esp-muted esp-small", text: sub });
-
-  const track = card.createDiv("esp-track");
-  const w = track.createDiv("esp-track-win");
-  w.style.left = `${pct(S.targetMin)}%`;
-  w.style.width = `${pct(S.targetMax) - pct(S.targetMin)}%`;
-  const chron = [...b.list].reverse();
-  chron.forEach((s, i) => {
-    const d = track.createSpan({ cls: `esp-dot esp-d${s.balance}` });
-    d.style.left = `${pct(s.time)}%`;
-    d.style.opacity = (0.35 + (0.65 * (i + 1)) / chron.length).toFixed(2);
-    d.setAttr("aria-label", `${s.time}s, ${balanceName(s.balance)}, ${s.rating}/${S.ratingScale}`);
-  });
-  const axis = card.createDiv("esp-axis");
-  axis.createSpan({ text: `${lo}s` });
-  axis.createSpan({ text: `${hi}s` });
-
-  const best = card.createDiv("esp-best");
-  best.appendText("Best: ");
-  best.createEl("em", { text: `${b.best.rating}/${S.ratingScale}` });
-  best.appendText(` · ${b.best.grind || "–"} · ${b.best.dose}→${b.best.yield} g · ${b.best.time}s · ${b.best.temp}°C`);
-  best.onclick = () => plugin.openFile(b.best.file);
+  const days = daysBetween(b.roastDate);
+  if (days != null || b.left != null) {
+    const line = card.createDiv("esp-bean-stock esp-small");
+    if (days != null) line.createSpan({ text: `Roasted ${moment(b.roastDate, "YYYY-MM-DD").format("MMM D")} · ${days} days ago` });
+    if (b.left != null) {
+      const avgDose = b.list.length ? b.used / b.list.length : S.defaultDose || 18;
+      line.createSpan({ cls: "esp-muted", text: `≈ ${Math.round(b.left)} g left${avgDose ? ` · ~${Math.floor(b.left / avgDose)} shots` : ""}` });
+      const bar = card.createDiv("esp-bag");
+      bar.createDiv("esp-bag-fill").style.width = `${b.bagG ? Math.round((b.left / b.bagG) * 100) : 0}%`;
+    }
+  }
+  if (b.flavor && b.flavor.length) {
+    const chips = card.createDiv("esp-chips");
+    b.flavor.forEach((f) => chips.createSpan({ cls: "esp-chip", text: f }));
+  }
+  if (b.list.length) {
+    const track = card.createDiv("esp-track");
+    const w = track.createDiv("esp-track-win");
+    w.style.left = `${pct(S.targetMin)}%`;
+    w.style.width = `${pct(S.targetMax) - pct(S.targetMin)}%`;
+    const chron = [...b.list].reverse();
+    chron.forEach((s, i) => {
+      const d = track.createSpan({ cls: `esp-dot esp-d${s.balance}` });
+      d.style.left = `${pct(s.time)}%`;
+      d.style.opacity = (0.35 + (0.65 * (i + 1)) / chron.length).toFixed(2);
+      d.setAttr("aria-label", `${s.time}s, ${balanceName(s.balance)}, ${s.rating}/${S.ratingScale}`);
+    });
+    const axis = card.createDiv("esp-axis");
+    axis.createSpan({ text: `${lo}s` });
+    axis.createSpan({ text: `${hi}s` });
+  }
+  if (b.best) {
+    const best = card.createDiv("esp-best");
+    best.appendText("Best: ");
+    best.createEl("em", { text: `${b.best.rating}/${S.ratingScale}` });
+    best.appendText(` · ${b.best.grind || "–"} · ${b.best.dose}→${b.best.yield} g · ${b.best.time}s · ${b.best.temp}°C`);
+    best.onclick = () => plugin.openFile(b.best.file);
+  }
+  if (actions) {
+    const row = card.createDiv("esp-recipe-actions");
+    if (b.status !== "finished") row.createEl("button", { text: "Pull a shot", cls: "mod-cta" }).onclick = () => plugin.openLogModal({ bean: b.name });
+    if (b.file) {
+      row.createEl("button", { text: "Edit" }).onclick = () => new BeanModal(plugin.app, plugin, b).open();
+      row.createEl("button", { text: b.status === "finished" ? "Back in rotation" : "Mark finished" }).onclick = () =>
+        plugin.setBeanStatus(b.file, b.status === "finished" ? "active" : "finished");
+    } else {
+      row.createEl("button", { text: "Save as bean" }).onclick = () => new BeanModal(plugin.app, plugin, { ...b, file: null }).open();
+    }
+  }
 }
 
 /* ---------- code blocks ---------- */
@@ -977,7 +1257,11 @@ class ShotsTable extends MarkdownRenderChild {
     if (o.drink) shots = shots.filter((s) => same(s.drink, o.drink));
     if (o.min_rating) shots = shots.filter((s) => s.rating >= num(o.min_rating));
     if (o.view === "beans") {
-      groupByBean(shots).forEach((b) => renderBeanCard(this.containerEl, this.plugin, b));
+      const grid = this.containerEl.createDiv("esp-recipe-grid");
+      this.plugin
+        .getBeans(this.plugin.getShots())
+        .filter((b) => o.status === "all" || b.status !== "finished")
+        .forEach((b) => renderBeanCard(grid, this.plugin, b, { actions: true }));
       return;
     }
     if (o.view === "recipes" || o.view === "favorites" || o.view === "favourites") {
@@ -989,6 +1273,31 @@ class ShotsTable extends MarkdownRenderChild {
       return;
     }
     renderTable(this.containerEl, this.plugin, shots.slice(0, Math.max(1, num(o.limit) || 50)));
+  }
+}
+
+/** ```espresso-bean``` — shows the bean card for this note (or `name: X`). */
+class BeanBlock extends MarkdownRenderChild {
+  constructor(el, plugin, source, sourcePath) {
+    super(el);
+    this.plugin = plugin;
+    this.opts = parseOpts(source);
+    this.sourcePath = sourcePath;
+  }
+  onload() {
+    this.render();
+    this.registerEvent(this.plugin.app.workspace.on(CHANGED, () => this.render()));
+  }
+  render() {
+    this.containerEl.empty();
+    this.containerEl.addClass("esp-block");
+    const beans = this.plugin.getBeans();
+    const b = this.opts.name ? beans.find((x) => same(x.name, this.opts.name)) : beans.find((x) => x.file && x.file.path === this.sourcePath);
+    if (!b) {
+      this.containerEl.createEl("p", { cls: "esp-muted", text: "Bean not found. Add type: espresso-bean to this note, or use name: <bean>." });
+      return;
+    }
+    renderBeanCard(this.containerEl, this.plugin, b, { actions: true });
   }
 }
 
@@ -1026,6 +1335,7 @@ class EspressoView extends ItemView {
     this.tab = "shots";
     this.query = "";
     this.favOnly = false;
+    this.showFinished = false;
   }
   getViewType() {
     return VIEW_TYPE;
@@ -1037,10 +1347,11 @@ class EspressoView extends ItemView {
     return "coffee";
   }
   getState() {
-    return { tab: this.tab, favOnly: this.favOnly };
+    return { tab: this.tab, favOnly: this.favOnly, showFinished: this.showFinished };
   }
   async setState(state, result) {
-    if (state && state.tab) this.tab = state.tab === "recipes" ? "recipes" : "shots";
+    if (state && state.tab) this.tab = ["recipes", "beans"].includes(state.tab) ? state.tab : "shots";
+    if (state && typeof state.showFinished === "boolean") this.showFinished = state.showFinished;
     if (state && typeof state.favOnly === "boolean") this.favOnly = state.favOnly;
     this.render();
     return super.setState(state, result);
@@ -1060,10 +1371,15 @@ class EspressoView extends ItemView {
     const recipes = this.plugin.getRecipes(shots);
 
     const head = page.createDiv("esp-page-head");
-    head.createEl("h1", { text: "Espresso Log" });
+    const titleBox = head.createDiv("esp-title");
+    titleBox.createEl("h1", { text: "Espresso Log" });
+    const S = this.plugin.settings;
+    const gear = titleBox.createEl("button", { cls: "esp-gear-line", attr: { "aria-label": "Edit grinder and machine in settings" } });
+    gear.setText([S.grinder, S.machine].filter(Boolean).join(" · ") || "Add your grinder and espresso machine");
+    gear.onclick = () => this.plugin.openSettings();
     const tabs = head.createDiv("esp-tabs");
     tabs.setAttr("role", "tablist");
-    for (const [id, label] of [["shots", "Shots"], ["recipes", "Recipes"]]) {
+    for (const [id, label] of [["shots", "Shots"], ["beans", "Beans"], ["recipes", "Recipes"]]) {
       const b = tabs.createEl("button", { text: label, attr: { role: "tab", "aria-selected": String(this.tab === id) } });
       b.toggleClass("is-active", this.tab === id);
       b.onclick = () => {
@@ -1074,7 +1390,8 @@ class EspressoView extends ItemView {
     }
     const actions = head.createDiv("esp-page-actions");
     actions.createEl("button", { text: "Log shot", cls: "mod-cta" }).onclick = () => this.plugin.openLogModal();
-    actions.createEl("button", { text: "New recipe" }).onclick = () => new RecipeModal(this.app, this.plugin).open();
+    if (this.tab === "beans") actions.createEl("button", { text: "Add bean" }).onclick = () => new BeanModal(this.app, this.plugin).open();
+    else actions.createEl("button", { text: "New recipe" }).onclick = () => new RecipeModal(this.app, this.plugin).open();
 
     const favs = recipes.filter((r) => r.favorite);
     if (favs.length) {
@@ -1089,6 +1406,7 @@ class EspressoView extends ItemView {
     }
 
     if (this.tab === "recipes") this.renderRecipes(page, recipes);
+    else if (this.tab === "beans") this.renderBeans(page, shots);
     else this.renderShots(page, shots, recipes);
   }
 
@@ -1121,11 +1439,50 @@ class EspressoView extends ItemView {
       s.appendText(" " + balanceName(b));
     });
     legend.createSpan({ text: `Shaded: ${S.targetMin}–${S.targetMax}s target` });
-    groupByBean(shots).forEach((b) => renderBeanCard(left, this.plugin, b));
+    this.plugin
+      .getBeans(shots)
+      .filter((b) => b.status !== "finished")
+      .forEach((b) => renderBeanCard(left, this.plugin, b));
 
     const right = cols.createDiv("esp-col");
     right.createEl("h4", { text: "Recent shots" });
     renderTable(right, this.plugin, shots.slice(0, 15));
+  }
+
+  renderBeans(page, shots) {
+    const beans = this.plugin.getBeans(shots);
+    const finished = beans.filter((b) => b.status === "finished").length;
+    const bar = page.createDiv("esp-toolbar");
+    const search = bar.createEl("input", { type: "search", attr: { placeholder: "Search beans, roasters, origins…", "aria-label": "Search beans" } });
+    search.value = this.beanQuery || "";
+    if (finished) {
+      const fb = bar.createEl("button", { text: `Show finished (${finished})`, attr: { "aria-pressed": String(this.showFinished) } });
+      fb.toggleClass("is-active", this.showFinished);
+      fb.onclick = () => {
+        this.showFinished = !this.showFinished;
+        this.app.workspace.requestSaveLayout();
+        this.render();
+      };
+    }
+    const grid = page.createDiv("esp-recipe-grid");
+    const draw = () => {
+      grid.empty();
+      const q = (this.beanQuery || "").toLowerCase();
+      const list = beans.filter(
+        (b) => (this.showFinished || b.status !== "finished") && (!q || [b.name, b.roaster, b.origin, b.process, ...(b.flavor || [])].join(" ").toLowerCase().includes(q))
+      );
+      list.forEach((b) => renderBeanCard(grid, this.plugin, b, { actions: true }));
+      if (!list.length) {
+        const empty = grid.createDiv("esp-empty");
+        empty.createEl("p", { text: beans.length ? "No beans match." : "No beans yet. Add the bag you're working through to start logging shots against it." });
+        if (!beans.length) empty.createEl("button", { text: "Add a bean", cls: "mod-cta" }).onclick = () => new BeanModal(this.app, this.plugin).open();
+      }
+    };
+    search.oninput = () => {
+      this.beanQuery = search.value;
+      draw();
+    };
+    draw();
   }
 
   renderRecipes(page, recipes) {
@@ -1193,9 +1550,14 @@ class EspressoSettingTab extends PluginSettingTab {
           })
         );
 
+    new Setting(containerEl).setName("Folders").setHeading();
     text("Shots folder", "Where new shot notes are created.", "shotsFolder");
+    text("Beans folder", "Where new bean notes are created.", "beansFolder");
     text("Recipes folder", "Where new drink recipes are created.", "recipesFolder");
-    text("Default grinder", "Used when no previous shot exists.", "defaultGrinder");
+    new Setting(containerEl).setName("Equipment").setHeading();
+    text("Grinder", "Brand and model, e.g. Niche Zero. Filled in on every new shot.", "grinder");
+    text("Espresso machine", "Brand and model, e.g. Breville Bambino Plus. Filled in on every new shot.", "machine");
+    new Setting(containerEl).setName("Shots").setHeading();
     text("Default dose (g)", "Starting dose for a new bean.", "defaultDose", true);
     text("Default water temperature (°C)", "", "defaultTemp", true);
     text("Target time: fastest (s)", "Lower edge of the shaded window on the timer.", "targetMin", true);
