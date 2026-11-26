@@ -1,0 +1,191 @@
+/* Espresso Log — styles. Uses Obsidian theme variables so it follows any theme. */
+
+body {
+  --esp-sour: #b8900f;
+  --esp-bal: #9a5524;
+  --esp-bit: #4a2618;
+  --esp-ok: #2f6f4f;
+  --esp-tint: rgba(154, 85, 36, 0.12);
+  --esp-tint-line: rgba(154, 85, 36, 0.35);
+  --esp-ok-tint: rgba(47, 111, 79, 0.12);
+  --esp-ok-line: rgba(47, 111, 79, 0.35);
+}
+body.theme-dark {
+  --esp-sour: #e3c341;
+  --esp-bal: #d99a5e;
+  --esp-bit: #8c5a3e;
+  --esp-ok: #6fc19a;
+  --esp-tint: rgba(217, 154, 94, 0.14);
+  --esp-tint-line: rgba(217, 154, 94, 0.4);
+  --esp-ok-tint: rgba(111, 193, 154, 0.12);
+  --esp-ok-line: rgba(111, 193, 154, 0.4);
+}
+
+.esp-muted { color: var(--text-muted); }
+.esp-small { font-size: var(--font-ui-small); }
+
+.esp-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+  flex: none;
+}
+.esp-d-1 { background: var(--esp-sour); }
+.esp-d0 { background: var(--esp-bal); }
+.esp-d1 { background: var(--esp-bit); }
+
+/* ---------- modal ---------- */
+.esp-modal { width: min(780px, 96vw); }
+.esp-modal .modal-content { display: flex; flex-direction: column; }
+.esp-body {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 18px;
+}
+.esp-body > * { min-width: 0; }
+
+.esp-timer { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.esp-ring { position: relative; width: 200px; height: 200px; }
+.esp-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.esp-ring-track { stroke: var(--background-modifier-border); }
+.esp-ring-win { stroke: var(--esp-tint-line); }
+.esp-ring-prog { stroke: var(--interactive-accent); transition: stroke-dasharray 0.1s linear; }
+.esp-ring-val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.esp-ring-val b { font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
+.esp-ring-val span { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+
+.esp-row { display: flex; gap: 8px; }
+.esp-ratio { text-align: center; color: var(--text-muted); font-size: var(--font-ui-small); display: flex; flex-direction: column; }
+.esp-ratio b { font-size: 22px; color: var(--text-normal); font-variant-numeric: tabular-nums; }
+
+.esp-hint {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--esp-tint);
+  border: 1px solid var(--esp-tint-line);
+  font-size: var(--font-ui-small);
+}
+.esp-hint b { display: block; color: var(--esp-bal); }
+.esp-hint.is-ok { background: var(--esp-ok-tint); border-color: var(--esp-ok-line); }
+.esp-hint.is-ok b { color: var(--esp-ok); }
+
+.esp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-content: start; }
+.esp-field { position: relative; min-width: 0; }
+.esp-full { grid-column: 1 / -1; }
+.esp-field label { display: block; font-size: var(--font-ui-smaller); color: var(--text-muted); margin-bottom: 3px; }
+.esp-field input:not([type="range"]),
+.esp-field textarea { width: 100%; font-size: 16px; min-height: 38px; }
+.esp-field textarea { min-height: 64px; resize: vertical; }
+.esp-unit input { padding-right: 34px; }
+.esp-unit i {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  font-style: normal;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.esp-seg { display: flex; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); overflow: hidden; }
+.esp-seg button {
+  flex: 1;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 38px;
+  gap: 6px;
+  background: var(--background-secondary);
+}
+.esp-seg button + button { border-left: 1px solid var(--background-modifier-border); }
+.esp-seg button.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+
+.esp-range { display: flex; align-items: center; gap: 10px; }
+.esp-range input { flex: 1; }
+.esp-range output { width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
+
+.esp-stars { display: flex; flex-wrap: wrap; gap: 4px; }
+.esp-stars button { width: 34px; height: 34px; padding: 0; font-variant-numeric: tabular-nums; }
+.esp-stars button.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+
+.esp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.esp-spacer { flex: 1; }
+
+/* phone: Obsidian adds .is-phone to <body>; the media query covers narrow desktop windows */
+body.is-phone .esp-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+body.is-phone .esp-ring { width: 170px; height: 170px; }
+body.is-phone .esp-ring-val b { font-size: 38px; }
+body.is-phone .esp-foot button { min-height: 44px; }
+body.is-phone .esp-stars button { width: 40px; height: 40px; }
+@media (max-width: 700px) {
+  .esp-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .esp-ring { width: 170px; height: 170px; }
+  .esp-ring-val b { font-size: 38px; }
+}
+
+/* ---------- tables (code block) ---------- */
+.esp-scroll { overflow-x: auto; }
+.esp-table { border-collapse: collapse; width: 100%; font-size: var(--font-ui-small); }
+.esp-table th,
+.esp-table td { padding: 6px 8px; border-bottom: 1px solid var(--background-modifier-border); text-align: left; white-space: nowrap; }
+.esp-table th { color: var(--text-muted); font-weight: 600; }
+.esp-table .esp-n { text-align: right; font-variant-numeric: tabular-nums; }
+.esp-table tbody tr { cursor: pointer; }
+.esp-table tbody tr:hover { background: var(--background-modifier-hover); }
+
+/* ---------- dashboard ---------- */
+.esp-dash { padding: 12px 14px 40px; }
+.esp-dash-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.esp-dash-head h3 { margin: 0; }
+.esp-dash h4 { font-size: var(--font-ui-smaller); color: var(--text-muted); margin: 16px 0 6px; font-weight: 600; }
+.esp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.esp-stat {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 8px 10px;
+}
+.esp-stat b { display: block; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.esp-stat span { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.esp-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: var(--font-ui-smaller); color: var(--text-muted); margin-bottom: 10px; }
+
+.esp-bean {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.esp-bean-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.esp-bean-top span { font-size: var(--font-ui-smaller); color: var(--text-muted); white-space: nowrap; }
+.esp-track { position: relative; height: 30px; margin: 8px 0 2px; border-bottom: 1px solid var(--background-modifier-border); }
+.esp-track-win { position: absolute; top: 4px; bottom: 0; background: var(--esp-tint); border-radius: 3px 3px 0 0; }
+.esp-track .esp-dot { position: absolute; top: 12px; transform: translateX(-50%); border: 2px solid var(--background-primary); box-sizing: content-box; }
+.esp-axis { display: flex; justify-content: space-between; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.esp-best { font-size: var(--font-ui-small); margin-top: 6px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.esp-best em { font-style: normal; font-weight: 600; color: var(--esp-bal); }
+
+.esp-recent button {
+  display: flex;
+  width: 100%;
+  height: auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 6px;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  justify-content: flex-start;
+}
+.esp-recent button:hover { background: var(--background-modifier-hover); }
+.esp-recent-txt { display: flex; flex-direction: column; min-width: 0; }
+.esp-recent-txt small { color: var(--text-muted); }
+.esp-recent-r { margin-left: auto; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
