@@ -6,11 +6,12 @@ By **bearbaitdesigns** · MIT licensed
 
 ## Features
 
-- **Full-page Espresso Log.** Opens as a tab in the main editor area (not the sidebar) with **Shots**, **Beans** and **Recipes** sections and a row of your favourite drinks along the top.
+- **Full-page Espresso Log.** Opens as a tab in the main editor area (not the sidebar) with **Shots**, **Beans**, **Recipes** and **Guide** sections and a row of your favourite drinks along the top.
 - **Log shot modal** with a built-in shot timer. The ring shades your target window (25–32 s by default) and fills in the shot time when you stop it.
 - **Live brew ratio and dial-in hint.** Combines shot time with a sour / balanced / bitter taste call to suggest grinding finer or coarser, pulling longer or shorter, or changing the water temperature.
 - **Taste ratings:** sweetness, acidity, body and finish (1–5) plus an overall rating (1–10 or 1–5).
 - **Beans.** Add each bag with roaster, origin, process, roast level, roast date, bag size and flavour notes. Pick it from a list when you log a shot (or add a new one right there). Bean cards show days off roast, roughly how much coffee is left, your best recipe and a strip of shot times. Mark a bag finished when it runs out.
+- **Espresso guide.** Starting points for each roast level (light to dark): ratio, shot time, water temperature, grind and rest time, with tips for each. Also covers when to grind finer or coarser, brew ratios (ristretto, normale, lungo), extraction time, fixing shots by taste, and prep technique. When you pick a bean with a roast level, the shot form shows that roast's targets.
 - **Equipment.** Set your grinder and espresso machine once in settings; every new shot records them.
 - **Smart prefill:** reuses your last bean, dose and temperature and that bean's last grind. **Repeat best for bean** loads the bean's highest-rated recipe.
 - **Drink recipes with favourites.** Save drinks like a cortado, cappuccino or peppermint mocha with shots, milk and texture, hot water, syrups, toppings, cup size and steps. Star the ones you love, search them, and tap **Make it** to log a shot for that drink. Each card shows a little cup layered to the recipe, how often you've made it, and when.
@@ -22,7 +23,7 @@ By **bearbaitdesigns** · MIT licensed
 ## Usage
 
 - Click the coffee cup in the ribbon, or run **Espresso Log: Open Espresso Log**.
-- Other commands: **Log espresso shot**, **Add new bean**, **Open beans**, **Log shot using last settings**, **New drink recipe**, **Open drink recipes** and **Add starter drink recipes**.
+- Other commands: **Log espresso shot**, **Add new bean**, **Open beans**, **Open espresso guide**, **Log shot using last settings**, **New drink recipe**, **Open drink recipes** and **Add starter drink recipes**.
 - In the log form, <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> saves.
 
 ### `espresso-shots` block
@@ -48,6 +49,10 @@ Options (all optional):
 ### `espresso-bean` block
 
 Bean notes include an empty `espresso-bean` block that renders the note's own bean card. Use `name: Guji Natural` to show a bean in any other note.
+
+### `espresso-guide` block
+
+Embed the full guide in any note, or one roast level with `roast: light` (also `medium-light`, `medium`, `medium-dark`, `dark`).
 
 ### `espresso-recipe` block
 

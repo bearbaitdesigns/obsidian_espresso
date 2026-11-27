@@ -119,6 +119,37 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg2)}
 .bean .chips{margin-top:6px}.bean .ract{margin-top:10px}
 .bean.done{opacity:.65}.rgrid .bean{margin:0}
 .bean .t b{cursor:pointer}
+.guide{max-width:980px}
+.guide h3{font-size:20px;margin:28px 0 10px}
+.lede{font-size:16px;color:var(--mute);max-width:68ch;margin:4px 0 14px}
+.gtext p{max-width:70ch;margin:0 0 10px}
+.spec{display:flex;border-radius:8px;overflow:hidden;height:44px}
+.spec a{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;text-decoration:none;text-align:center;padding:0 4px;line-height:1.1}
+.spec a:hover{filter:brightness(1.15)}
+.specs{display:flex;justify-content:space-between;gap:12px;margin-top:4px;font-size:13px;color:var(--mute)}
+.roastgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.roast{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;scroll-margin-top:16px}
+.rh{display:flex;gap:12px;align-items:flex-start}.rh b{font-size:17px}
+.sw{flex:none;width:36px;height:36px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:inset -4px -4px 0 rgba(0,0,0,.18);position:relative}
+.sw::after{content:"";position:absolute;left:50%;top:18%;bottom:18%;width:2px;margin-left:-1px;border-radius:2px;background:rgba(0,0,0,.35);transform:rotate(12deg)}
+.rspec{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;margin:10px 0 6px;font-size:14px}
+.rspec dt{color:var(--mute)}.rspec dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.roast ul,.gcol ul{margin:6px 0 0;padding-left:1.2em;font-size:14px}.roast li,.gcol li{margin:3px 0}
+.gsteps{padding-left:1.4em;max-width:72ch}.gsteps li{margin:4px 0}
+.gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.gcol{border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+.gcol.fin{background:var(--tint);border-color:var(--tint-line)}.gcol.coa{background:var(--bg2)}
+.gcol .gh{display:flex;align-items:center;gap:6px}
+.rrows{display:grid;gap:14px;max-width:760px}
+.rrh{display:flex;justify-content:space-between;gap:10px}.rrh span{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rbar{position:relative;height:10px;border-radius:5px;background:var(--line);margin:5px 0 4px}
+.rbar div{position:absolute;top:0;bottom:0;min-width:8px;border-radius:5px;background:var(--bal)}
+table.gt td{white-space:normal;vertical-align:top;min-width:120px}table.gt td:last-child{min-width:240px}table.gt tbody tr{cursor:default}table.gt tbody tr:hover{background:none}
+#app.m table.gt thead{display:none}#app.m table.gt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}#app.m table.gt td{border:0;padding:2px 0;min-width:0}#app.m table.gt td:first-child{font-weight:600}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.tip{background:var(--bg2);border-radius:10px;padding:12px 14px}.tip p{margin:4px 0 0;font-size:14px}
+.rtarget{margin-top:4px;color:var(--ink)}.rtarget b{color:var(--acc)}
+#app.m .spec a{font-size:11px}
 .empty{padding:28px 16px;text-align:center;color:var(--mute);grid-column:1/-1}
 /* note */
 .note{max-width:760px;margin:0 auto;padding:24px clamp(16px,4vw,48px) 60px}
@@ -380,6 +411,151 @@ const summary=r=>{const p=[`${r.shots||0} shot${r.shots==1?'':'s'}`];if(r.waterM
 const cup=r=>{const e=(r.shots||0)*30,w=r.waterMl||0,m=r.milkMl||0,f=m*(FOAM[String(r.texture||'').toLowerCase()]||0),sy=r.syrups&&r.syrups.length?Math.max(15,e*.25):0,cap=Math.max(e+w+m+sy,r.cupMl||0,60);
  return`<div class="cup${r.temp==='iced'?' iced':''}" aria-hidden="true">${[['syrup',sy],['espresso',e],['water',w],['milk',m-f],['foam',f]].filter(x=>x[1]>0).map(([k,v])=>`<div class="l-${k}" style="height:${(v/cap*100).toFixed(1)}%"></div>`).join('')}</div>`};
 
+const ROAST_GUIDE = [
+  {
+    level: "Light",
+    color: "#b07a4a",
+    taste: "Bright, fruity and floral. Higher acidity, tea-like body.",
+    rest: "7–21 days off roast",
+    temp: "93–96 °C",
+    ratio: "1:2.2–1:2.8",
+    time: "27–35 s",
+    grind: "Finest of the range",
+    tips: [
+      "Light roasts are dense and hard to extract, so they need heat, a fine grind and a longer ratio.",
+      "A longer or gentler pre-infusion (5–10 s) helps the puck saturate evenly before full pressure.",
+      "If it is sour even when the time is in range, pull longer before grinding finer.",
+    ],
+  },
+  {
+    level: "Medium-light",
+    color: "#8f5a32",
+    taste: "Sweet and juicy with balanced acidity. Caramel and stone fruit.",
+    rest: "7–14 days off roast",
+    temp: "92–95 °C",
+    ratio: "1:2–1:2.5",
+    time: "26–32 s",
+    grind: "Fine",
+    tips: [
+      "A forgiving roast for learning to dial in: start at 1:2.2 and adjust by taste.",
+      "Works both straight and in small milk drinks like a cortado.",
+    ],
+  },
+  {
+    level: "Medium",
+    color: "#6e4123",
+    taste: "Chocolate, nuts and caramel. Rounder body, softer acidity.",
+    rest: "5–10 days off roast",
+    temp: "91–93 °C",
+    ratio: "1:2",
+    time: "25–30 s",
+    grind: "Medium-fine",
+    tips: [
+      "The classic recipe: 18 g in, 36 g out, about 28 s.",
+      "Very versatile in milk. Go 1:1.8 for more punch through a latte.",
+    ],
+  },
+  {
+    level: "Medium-dark",
+    color: "#4d2c18",
+    taste: "Dark chocolate, toasted nuts, heavier body. Low acidity, some bittersweet notes.",
+    rest: "4–8 days off roast",
+    temp: "89–92 °C",
+    ratio: "1:1.8–1:2",
+    time: "24–28 s",
+    grind: "A little coarser than medium",
+    tips: [
+      "Darker coffee extracts easily, so lower the temperature before you change the grind.",
+      "Stopping a little earlier keeps the sweetness and cuts the bitter tail.",
+    ],
+  },
+  {
+    level: "Dark",
+    color: "#2e1a0f",
+    taste: "Smoky, roasty, bittersweet. Very heavy body, little acidity, oils on the surface.",
+    rest: "3–7 days off roast",
+    temp: "86–90 °C",
+    ratio: "1:1.5–1:2",
+    time: "22–28 s",
+    grind: "Coarsest of the range",
+    tips: [
+      "Very soluble: low temperature and a shorter ratio (ristretto-style) tame ash and bitterness.",
+      "Oily beans can clump in the grinder; clean it more often.",
+      "Great under milk, where the roast flavour carries through.",
+    ],
+  },
+];
+
+const RATIO_GUIDE = [
+  { name: "Ristretto", ratio: "1:1–1:1.5", out: "18–27 g out from 18 g", note: "Syrupy and intense, less bitter. Good for dark roasts and small milk drinks." },
+  { name: "Normale", ratio: "1:1.8–1:2.2", out: "32–40 g out from 18 g", note: "The everyday standard and the best place to start." },
+  { name: "Lungo", ratio: "1:2.5–1:3", out: "45–54 g out from 18 g", note: "Lighter body, more clarity. Suits light roasts; can turn bitter on dark ones." },
+];
+
+const GRIND_GUIDE = {
+  finer: [
+    "The shot runs fast (under about 25 s)",
+    "It tastes sour, salty, sharp or thin",
+    "The crema is pale and disappears quickly",
+    "The beans are a lighter roast",
+    "The bag is getting older (beans lose CO₂ and run faster)",
+    "You lowered the dose",
+  ],
+  coarser: [
+    "The shot runs slow (over about 32 s) or only drips",
+    "It tastes bitter, harsh, ashy or drying",
+    "The crema is very dark or spotty",
+    "The beans are a darker roast",
+    "The beans are very fresh (lots of CO₂ slows the flow)",
+    "You raised the dose",
+  ],
+};
+
+const TASTE_GUIDE = [
+  { taste: "Sour, salty, thin", cause: "Under-extracted", fix: "Grind finer, or pull a longer ratio, or raise the temperature 1–2 °C." },
+  { taste: "Bitter, harsh, drying", cause: "Over-extracted", fix: "Grind coarser, or stop the shot earlier, or lower the temperature 1–2 °C." },
+  { taste: "Sour and bitter at once", cause: "Uneven extraction (channeling)", fix: "Improve puck prep: break up clumps (WDT), level the bed, tamp flat. Then re-check the grind." },
+  { taste: "Weak, watery", cause: "Too little coffee for the yield", fix: "Shorten the ratio or add 0.5–1 g to the dose." },
+  { taste: "Muddy, heavy, flat", cause: "Too concentrated or over-dosed", fix: "Lengthen the ratio a little or drop the dose 0.5–1 g." },
+  { taste: "Spurts or a pale stripe in the stream", cause: "Channeling", fix: "Redistribute and tamp level; check the basket isn't over- or under-filled." },
+];
+
+const DIAL_IN_STEPS = [
+  "Pick a dose that suits your basket (for example 18 g in an 18 g basket) and keep it fixed.",
+  "Choose a target ratio for the roast (1:2 for medium) and weigh the shot out.",
+  "Adjust the grind until the shot lands in the time window for that roast.",
+  "Taste it. Sour: grind finer or pull longer. Bitter: grind coarser or stop earlier.",
+  "Fine-tune with temperature last, 1 °C at a time.",
+  "Change one thing at a time and log every shot so you can see the trend.",
+];
+
+const PREP_TIPS = [
+  { title: "Dose by basket", text: "Single 7–10 g, double 14–18 g, triple 19–22 g. Stay within about 1 g of the basket's rating." },
+  { title: "Weigh in and out", text: "Use a scale for both. Volume and crema hide big differences in yield." },
+  { title: "Puck prep", text: "Grind into a dosing cup, stir out clumps with a WDT tool, level the bed, then tamp flat and firm. Consistency matters more than force." },
+  { title: "Heat everything", text: "Let the machine warm up fully (often 20–30 min), flush the group, and keep the portafilter locked in when idle." },
+  { title: "Pre-infusion", text: "A few seconds of low pressure before full pressure helps even extraction, especially with light roasts. Count it in your shot time." },
+  { title: "Freshness", text: "Most beans taste best 1–5 weeks off roast. Store them sealed, away from light and heat; freeze extra in airtight portions." },
+  { title: "Milk drinks", text: "Milk mutes acidity and thins flavour. Medium-to-dark roasts or a shorter ratio (1:1.5–1:2) cut through better." },
+  { title: "Turbo shots", text: "A modern alternative: coarser grind, ~6 bar, 1:2.5–1:3 in 10–20 s. Bright and clean, and less prone to channeling." },
+];
+const roastGuideFor=l=>l?ROAST_GUIDE.find(r=>same(r.level,l))||null:null;
+const CHEV={finer:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></svg>',coarser:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 18-5-5-5 5M17 11l-5-5-5 5"/></svg>'};
+const roastCard=r=>`<div class="roast" id="roast-${r.level.toLowerCase()}"><div class="rh"><div class="sw" style="background:${r.color}"></div><div><b>${r.level} roast</b><div class="sub">${esc(r.taste)}</div></div></div><dl class="rspec">${[['Ratio',r.ratio],['Time',r.time],['Water',r.temp],['Grind',r.grind],['Rest',r.rest]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><ul>${r.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+function renderGuide(){
+ return`<div class="guide"><p class="lede">Starting points for dialing in espresso by roast level. Every grinder, machine and coffee is different: use these to get close, then let taste decide.</p>
+ <div class="spec">${ROAST_GUIDE.map(r=>`<a href="#" data-roast="${r.level.toLowerCase()}" style="background:${r.color}">${r.level}</a>`).join('')}</div>
+ <div class="specs"><span>Lighter: hotter, finer, longer ratio</span><span>Darker: cooler, coarser, shorter ratio</span></div>
+ <h3>Roast levels</h3><div class="roastgrid">${ROAST_GUIDE.map(roastCard).join('')}</div>
+ <h3>Dial in a new bag</h3><ol class="gsteps">${DIAL_IN_STEPS.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ <h3>Grind finer or coarser?</h3><div class="gcols">${[['finer','fin','Grind finer when…'],['coarser','coa','Grind coarser when…']].map(([k,c,l])=>`<div class="gcol ${c}"><div class="gh">${CHEV[k]}<b>${l}</b></div><ul>${GRIND_GUIDE[k].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>
+ <p class="sub">Move one or two steps at a time, then pull again. Throw away the first shot after a big grind change, since old grounds sit in the burrs.</p>
+ <h3>Brew ratios</h3><p class="sub">Ratio is dose to yield by weight. 1:2 means 18 g of ground coffee makes 36 g of espresso in the cup.</p>
+ <div class="rrows">${RATIO_GUIDE.map(r=>{const n=r.ratio.replace(/1:/g,'').split('–').map(Number);return`<div><div class="rrh"><b>${r.name}</b><span>${r.ratio}</span></div><div class="rbar"><div style="left:${n[0]/3*100}%;width:${(n[n.length-1]-n[0])/3*100||2}%"></div></div><div class="sub">${esc(r.out)}. ${esc(r.note)}</div></div>`}).join('')}</div>
+ <h3>Extraction time</h3><div class="gtext"><p>Time from pressing the button to stopping the shot, including any pre-infusion. 25–30 s for a 1:2 shot is the classic window; lighter roasts often run a few seconds longer and darker ones a few seconds shorter.</p><p>Time is a guide, not the goal. If a shot tastes great at 23 s or 34 s, keep it. Use time to make changes repeatable: the same grind should give about the same time from shot to shot.</p><p>First drops should appear after about 5–8 s at full pressure. A stream that starts instantly or gushes means the grind is too coarse; one that never forms a stream means too fine.</p></div>
+ <h3>Fix it by taste</h3><div class="scroll"><table class="gt"><thead><tr><th>It tastes</th><th>Likely cause</th><th>Try</th></tr></thead><tbody>${TASTE_GUIDE.map(r=>`<tr><td>${esc(r.taste)}</td><td>${esc(r.cause)}</td><td>${esc(r.fix)}</td></tr>`).join('')}</tbody></table></div>
+ <h3>Prep and technique</h3><div class="tips">${PREP_TIPS.map(p=>`<div class="tip"><b>${esc(p.title)}</b><p>${esc(p.text)}</p></div>`).join('')}</div></div>`;
+}
 /* renderers */
 const table=list=>{const dr=list.some(s=>s.drink!==STRAIGHT);return list.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Bean</th>${dr?'<th>Drink</th>':''}<th class="n">Grind</th><th class="n">In→Out</th><th class="n">Ratio</th><th class="n">Time</th><th>Taste</th><th class="n">Rating</th></tr></thead><tbody>${list.map(s=>`<tr data-shot="${esc(s.id)}"><td>${esc(s.date.slice(5,10))}</td><td>${esc(s.bean)}</td>${dr?`<td>${s.drink===STRAIGHT?'–':esc(s.drink)}</td>`:''}<td class="n">${esc(s.grind)}</td><td class="n">${s.dose}→${s.yield}</td><td class="n">1:${ratio(s).toFixed(1)}</td><td class="n">${s.time}s</td><td><span class="dot d${s.balance}"></span> ${balName(s.balance)}</td><td class="n">${s.rating}/10</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No shots yet.</p>'};
 const beanCard=(b,actions)=>{const pct=t=>Math.min(100,Math.max(0,(t-15)/30*100));const ch=[...b.list].reverse();const days=daysOff(b.roastDate);
@@ -400,12 +576,14 @@ const recipeCard=(r,full)=>{const bits=[r.made?`Made ${r.made}×`:'Not made yet'
 function renderLog(){
  const all=sorted(),rl=recList(),favs=rl.filter(r=>r.fav);
  const gear=[settings.grinder,settings.machine].filter(Boolean).join(' · ')||'Add your grinder and espresso machine';
- let h=`<div class="page"><div class="phead"><div class="ptitle"><h2>Espresso Log</h2><button class="gearline" data-act="settings" aria-label="Edit grinder and machine in settings">${esc(gear)}</button></div><div class="seg2" role="tablist">${[['shots','Shots'],['beans','Beans'],['recipes','Recipes']].map(([k,l])=>`<button role="tab" data-page="${k}" class="${V.page===k?'on':''}" aria-selected="${V.page===k}">${l}</button>`).join('')}</div><div class="pact"><button class="btn pri" data-act="log">Log shot</button>${V.page==='beans'?'<button class="btn" data-act="newb">Add bean</button>':'<button class="btn" data-act="newr">New recipe</button>'}</div></div>`;
+ let h=`<div class="page"><div class="phead"><div class="ptitle"><h2>Espresso Log</h2><button class="gearline" data-act="settings" aria-label="Edit grinder and machine in settings">${esc(gear)}</button></div><div class="seg2" role="tablist">${[['shots','Shots'],['beans','Beans'],['recipes','Recipes'],['guide','Guide']].map(([k,l])=>`<button role="tab" data-page="${k}" class="${V.page===k?'on':''}" aria-selected="${V.page===k}">${l}</button>`).join('')}</div><div class="pact"><button class="btn pri" data-act="log">Log shot</button>${V.page==='beans'?'<button class="btn" data-act="newb">Add bean</button>':'<button class="btn" data-act="newr">New recipe</button>'}</div></div>`;
  if(favs.length)h+=`<div class="favs"><span>Favourites</span>${favs.map(r=>`<button class="pill" data-make="${esc(r.name)}" aria-label="Make ${esc(r.name)}">${STAR}${esc(r.name)}</button>`).join('')}</div>`;
  if(V.page==='shots'){
   const wk=all.filter(s=>now-new Date(s.date.replace(' ','T'))<7*day).length,avg=all.length?(all.reduce((a,s)=>a+s.rating,0)/all.length).toFixed(1):'–',top=rl.filter(r=>r.made).sort((a,b)=>b.made-a.made)[0];
   h+=`<div class="stats">${[[all.length,'shots logged'],[wk,'this week'],[avg,'avg rating'],[top?top.name:'–','most made drink']].map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`;
   h+=all.length?`<div class="cols"><div><h4 class="sec">Beans in rotation</h4><div class="legend"><span><span class="dot d-1"></span> Sour</span><span><span class="dot d0"></span> Balanced</span><span><span class="dot d1"></span> Bitter</span><span>Shaded: ${T_MIN}–${T_MAX}s target</span></div>${beans().filter(b=>b.status!=='finished').map(b=>beanCard(b)).join('')}</div><div><h4 class="sec">Recent shots</h4>${table(all.slice(0,15))}</div></div>`:'<div class="empty"><p>No shots yet.</p><button class="btn pri" data-act="log">Log your first shot</button></div>';
+ }else if(V.page==='guide'){
+  h+=renderGuide();
  }else if(V.page==='beans'){
   const bl=beans(),done=bl.filter(b=>b.status==='finished').length,q=V.bq.toLowerCase();
   const list=bl.filter(b=>(V.showDone||b.status!=='finished')&&(!q||[b.name,b.roaster,b.origin,b.process,...b.flavor].join(' ').toLowerCase().includes(q)));
@@ -457,7 +635,8 @@ function fillBeans(sel){const bl=beans(),act=bl.filter(b=>b.status!=='finished')
  $('fBean').innerHTML=(bl.length?'':'<option value="">No beans yet: add one</option>')+act.map(o).join('')+(done.length?`<optgroup label="Finished">${done.map(o).join('')}</optgroup>`:'')+`<option value="${NEWB}">+ Add new bean…</option>`;
  if(sel!=null)$('fBean').value=sel;prevBean=$('fBean').value;beanInfo()}
 function beanInfo(){const b=beans().find(x=>x.name===$('fBean').value);if(!b){$('bInfo').textContent='';return}const d=daysOff(b.roastDate);
- $('bInfo').textContent=[b.roaster,b.origin,b.level?b.level+' roast':'',d!=null?d+' days off roast':'',b.left!=null?`≈ ${Math.round(b.left)} g left`:''].filter(Boolean).join(' · ')}
+ $('bInfo').textContent=[b.roaster,b.origin,b.level?b.level+' roast':'',d!=null?d+' days off roast':'',b.left!=null?`≈ ${Math.round(b.left)} g left`:''].filter(Boolean).join(' · ');
+ const g=roastGuideFor(b.level);if(g)$('bInfo').insertAdjacentHTML('beforeend',`<div class="rtarget"><b>${g.level} roast:</b> try ${g.ratio}, ${g.time}, ${g.temp}. ${esc(g.grind)} grind.</div>`)}
 function openShot(drink,bean){
  const last=sorted()[0]||{},bl=beans();
  const pick=bl.find(b=>same(b.name,bean||last.bean)&&(bean||b.status!=='finished'))||bl.find(b=>b.status!=='finished');
@@ -545,6 +724,7 @@ $('app').addEventListener('click',e=>{
  if((v=g('recipe'))){e.preventDefault();openNote('recipe',v);return}
  if((v=g('shot'))){openNote('shot',v);return}
  if((v=g('page'))){V.page=v;render();return}
+ if((v=g('roast'))){e.preventDefault();document.getElementById('roast-'+v)?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if((v=g('act'))){if(v==='log')openShot();else if(v==='newr')openRecipe();else if(v==='newb')openBean();else if(v==='settings')openSettings();else if(v==='done'){V.showDone=!V.showDone;render()}else if(v==='fav'){V.favOnly=!V.favOnly;render()}}
 });
 document.querySelectorAll('.veil').forEach(vl=>vl.addEventListener('click',e=>{if(e.target===vl){if(vl.id==='veil')stopTimer(false);vl.classList.remove('on')}}));

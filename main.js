@@ -175,6 +175,257 @@ function beanFrontmatter(b) {
   ].join("\n");
 }
 
+/* ---------- espresso guide content ---------- */
+// Starting points drawn from common specialty-coffee practice. Every grinder,
+// machine and coffee differs, so treat these as a place to begin dialing in.
+
+const ROAST_GUIDE = [
+  {
+    level: "Light",
+    color: "#b07a4a",
+    taste: "Bright, fruity and floral. Higher acidity, tea-like body.",
+    rest: "7–21 days off roast",
+    temp: "93–96 °C",
+    ratio: "1:2.2–1:2.8",
+    time: "27–35 s",
+    grind: "Finest of the range",
+    tips: [
+      "Light roasts are dense and hard to extract, so they need heat, a fine grind and a longer ratio.",
+      "A longer or gentler pre-infusion (5–10 s) helps the puck saturate evenly before full pressure.",
+      "If it is sour even when the time is in range, pull longer before grinding finer.",
+    ],
+  },
+  {
+    level: "Medium-light",
+    color: "#8f5a32",
+    taste: "Sweet and juicy with balanced acidity. Caramel and stone fruit.",
+    rest: "7–14 days off roast",
+    temp: "92–95 °C",
+    ratio: "1:2–1:2.5",
+    time: "26–32 s",
+    grind: "Fine",
+    tips: [
+      "A forgiving roast for learning to dial in: start at 1:2.2 and adjust by taste.",
+      "Works both straight and in small milk drinks like a cortado.",
+    ],
+  },
+  {
+    level: "Medium",
+    color: "#6e4123",
+    taste: "Chocolate, nuts and caramel. Rounder body, softer acidity.",
+    rest: "5–10 days off roast",
+    temp: "91–93 °C",
+    ratio: "1:2",
+    time: "25–30 s",
+    grind: "Medium-fine",
+    tips: [
+      "The classic recipe: 18 g in, 36 g out, about 28 s.",
+      "Very versatile in milk. Go 1:1.8 for more punch through a latte.",
+    ],
+  },
+  {
+    level: "Medium-dark",
+    color: "#4d2c18",
+    taste: "Dark chocolate, toasted nuts, heavier body. Low acidity, some bittersweet notes.",
+    rest: "4–8 days off roast",
+    temp: "89–92 °C",
+    ratio: "1:1.8–1:2",
+    time: "24–28 s",
+    grind: "A little coarser than medium",
+    tips: [
+      "Darker coffee extracts easily, so lower the temperature before you change the grind.",
+      "Stopping a little earlier keeps the sweetness and cuts the bitter tail.",
+    ],
+  },
+  {
+    level: "Dark",
+    color: "#2e1a0f",
+    taste: "Smoky, roasty, bittersweet. Very heavy body, little acidity, oils on the surface.",
+    rest: "3–7 days off roast",
+    temp: "86–90 °C",
+    ratio: "1:1.5–1:2",
+    time: "22–28 s",
+    grind: "Coarsest of the range",
+    tips: [
+      "Very soluble: low temperature and a shorter ratio (ristretto-style) tame ash and bitterness.",
+      "Oily beans can clump in the grinder; clean it more often.",
+      "Great under milk, where the roast flavour carries through.",
+    ],
+  },
+];
+
+const RATIO_GUIDE = [
+  { name: "Ristretto", ratio: "1:1–1:1.5", out: "18–27 g out from 18 g", note: "Syrupy and intense, less bitter. Good for dark roasts and small milk drinks." },
+  { name: "Normale", ratio: "1:1.8–1:2.2", out: "32–40 g out from 18 g", note: "The everyday standard and the best place to start." },
+  { name: "Lungo", ratio: "1:2.5–1:3", out: "45–54 g out from 18 g", note: "Lighter body, more clarity. Suits light roasts; can turn bitter on dark ones." },
+];
+
+const GRIND_GUIDE = {
+  finer: [
+    "The shot runs fast (under about 25 s)",
+    "It tastes sour, salty, sharp or thin",
+    "The crema is pale and disappears quickly",
+    "The beans are a lighter roast",
+    "The bag is getting older (beans lose CO₂ and run faster)",
+    "You lowered the dose",
+  ],
+  coarser: [
+    "The shot runs slow (over about 32 s) or only drips",
+    "It tastes bitter, harsh, ashy or drying",
+    "The crema is very dark or spotty",
+    "The beans are a darker roast",
+    "The beans are very fresh (lots of CO₂ slows the flow)",
+    "You raised the dose",
+  ],
+};
+
+const TASTE_GUIDE = [
+  { taste: "Sour, salty, thin", cause: "Under-extracted", fix: "Grind finer, or pull a longer ratio, or raise the temperature 1–2 °C." },
+  { taste: "Bitter, harsh, drying", cause: "Over-extracted", fix: "Grind coarser, or stop the shot earlier, or lower the temperature 1–2 °C." },
+  { taste: "Sour and bitter at once", cause: "Uneven extraction (channeling)", fix: "Improve puck prep: break up clumps (WDT), level the bed, tamp flat. Then re-check the grind." },
+  { taste: "Weak, watery", cause: "Too little coffee for the yield", fix: "Shorten the ratio or add 0.5–1 g to the dose." },
+  { taste: "Muddy, heavy, flat", cause: "Too concentrated or over-dosed", fix: "Lengthen the ratio a little or drop the dose 0.5–1 g." },
+  { taste: "Spurts or a pale stripe in the stream", cause: "Channeling", fix: "Redistribute and tamp level; check the basket isn't over- or under-filled." },
+];
+
+const DIAL_IN_STEPS = [
+  "Pick a dose that suits your basket (for example 18 g in an 18 g basket) and keep it fixed.",
+  "Choose a target ratio for the roast (1:2 for medium) and weigh the shot out.",
+  "Adjust the grind until the shot lands in the time window for that roast.",
+  "Taste it. Sour: grind finer or pull longer. Bitter: grind coarser or stop earlier.",
+  "Fine-tune with temperature last, 1 °C at a time.",
+  "Change one thing at a time and log every shot so you can see the trend.",
+];
+
+const PREP_TIPS = [
+  { title: "Dose by basket", text: "Single 7–10 g, double 14–18 g, triple 19–22 g. Stay within about 1 g of the basket's rating." },
+  { title: "Weigh in and out", text: "Use a scale for both. Volume and crema hide big differences in yield." },
+  { title: "Puck prep", text: "Grind into a dosing cup, stir out clumps with a WDT tool, level the bed, then tamp flat and firm. Consistency matters more than force." },
+  { title: "Heat everything", text: "Let the machine warm up fully (often 20–30 min), flush the group, and keep the portafilter locked in when idle." },
+  { title: "Pre-infusion", text: "A few seconds of low pressure before full pressure helps even extraction, especially with light roasts. Count it in your shot time." },
+  { title: "Freshness", text: "Most beans taste best 1–5 weeks off roast. Store them sealed, away from light and heat; freeze extra in airtight portions." },
+  { title: "Milk drinks", text: "Milk mutes acidity and thins flavour. Medium-to-dark roasts or a shorter ratio (1:1.5–1:2) cut through better." },
+  { title: "Turbo shots", text: "A modern alternative: coarser grind, ~6 bar, 1:2.5–1:3 in 10–20 s. Bright and clean, and less prone to channeling." },
+];
+
+function roastGuideFor(level) {
+  if (!level) return null;
+  return ROAST_GUIDE.find((r) => same(r.level, level)) || null;
+}
+
+/** Renders the full guide. `only` limits it to one roast level. */
+function renderGuide(el, { only } = {}) {
+  const wrap = el.createDiv("esp-guide");
+  if (only) {
+    const r = roastGuideFor(only);
+    if (r) renderRoastCard(wrap, r);
+    else wrap.createEl("p", { cls: "esp-muted", text: `No guide for "${only}". Try light, medium-light, medium, medium-dark or dark.` });
+    return;
+  }
+
+  wrap.createEl("p", {
+    cls: "esp-guide-lede",
+    text: "Starting points for dialing in espresso by roast level. Every grinder, machine and coffee is different: use these to get close, then let taste decide.",
+  });
+
+  /* roast spectrum */
+  const spec = wrap.createDiv("esp-spectrum");
+  ROAST_GUIDE.forEach((r) => {
+    const seg = spec.createEl("a", { cls: "esp-spectrum-seg", attr: { href: `#esp-roast-${r.level.toLowerCase()}` } });
+    seg.style.background = r.color;
+    seg.createSpan({ text: r.level });
+    seg.onclick = (e) => {
+      e.preventDefault();
+      wrap.querySelector(`#esp-roast-${r.level.toLowerCase()}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  });
+  const scale = wrap.createDiv("esp-spectrum-scale esp-small esp-muted");
+  scale.createSpan({ text: "Lighter: hotter, finer, longer ratio" });
+  scale.createSpan({ text: "Darker: cooler, coarser, shorter ratio" });
+
+  wrap.createEl("h2", { text: "Roast levels" });
+  const grid = wrap.createDiv("esp-roast-grid");
+  ROAST_GUIDE.forEach((r) => renderRoastCard(grid, r));
+
+  wrap.createEl("h2", { text: "Dial in a new bag" });
+  const ol = wrap.createEl("ol", { cls: "esp-guide-steps" });
+  DIAL_IN_STEPS.forEach((s) => ol.createEl("li", { text: s }));
+
+  wrap.createEl("h2", { text: "Grind finer or coarser?" });
+  const gc = wrap.createDiv("esp-grind-cols");
+  for (const [key, label, icon] of [["finer", "Grind finer when…", "chevrons-down"], ["coarser", "Grind coarser when…", "chevrons-up"]]) {
+    const col = gc.createDiv(`esp-grind-col esp-grind-${key}`);
+    const h = col.createDiv("esp-grind-head");
+    setIcon(h.createSpan(), icon);
+    h.createEl("b", { text: label });
+    const ul = col.createEl("ul");
+    GRIND_GUIDE[key].forEach((t) => ul.createEl("li", { text: t }));
+  }
+  wrap.createEl("p", { cls: "esp-small esp-muted", text: "Move one or two steps at a time, then pull again. Throw away the first shot after a big grind change, since old grounds sit in the burrs." });
+
+  wrap.createEl("h2", { text: "Brew ratios" });
+  wrap.createEl("p", { cls: "esp-small esp-muted", text: "Ratio is dose to yield by weight. 1:2 means 18 g of ground coffee makes 36 g of espresso in the cup." });
+  const rr = wrap.createDiv("esp-ratio-rows");
+  const maxRatio = 3;
+  for (const r of RATIO_GUIDE) {
+    const row = rr.createDiv("esp-ratio-row");
+    const head = row.createDiv("esp-ratio-head");
+    head.createEl("b", { text: r.name });
+    head.createSpan({ cls: "esp-ratio-val", text: r.ratio });
+    const nums = r.ratio.replace(/1:/g, "").split("–").map(Number);
+    const bar = row.createDiv("esp-ratio-bar");
+    const fill = bar.createDiv("esp-ratio-fill");
+    fill.style.left = `${(nums[0] / maxRatio) * 100}%`;
+    fill.style.width = `${((nums[nums.length - 1] - nums[0]) / maxRatio) * 100 || 2}%`;
+    row.createDiv({ cls: "esp-small esp-muted", text: `${r.out}. ${r.note}` });
+  }
+
+  wrap.createEl("h2", { text: "Extraction time" });
+  const et = wrap.createDiv("esp-guide-text");
+  et.createEl("p", { text: "Time from pressing the button to stopping the shot, including any pre-infusion. 25–30 s for a 1:2 shot is the classic window; lighter roasts often run a few seconds longer and darker ones a few seconds shorter." });
+  et.createEl("p", { text: "Time is a guide, not the goal. If a shot tastes great at 23 s or 34 s, keep it. Use time to make changes repeatable: the same grind should give about the same time from shot to shot." });
+  et.createEl("p", { text: "First drops should appear after about 5–8 s at full pressure. A stream that starts instantly or gushes means the grind is too coarse; one that never forms a stream means too fine." });
+
+  wrap.createEl("h2", { text: "Fix it by taste" });
+  const sc = wrap.createDiv("esp-scroll");
+  const t = sc.createEl("table", { cls: "esp-table esp-guide-table" });
+  const hr = t.createEl("thead").createEl("tr");
+  ["It tastes", "Likely cause", "Try"].forEach((h) => hr.createEl("th", { text: h }));
+  const tb = t.createEl("tbody");
+  TASTE_GUIDE.forEach((r) => {
+    const tr = tb.createEl("tr");
+    tr.createEl("td", { text: r.taste });
+    tr.createEl("td", { text: r.cause });
+    tr.createEl("td", { text: r.fix });
+  });
+
+  wrap.createEl("h2", { text: "Prep and technique" });
+  const tips = wrap.createDiv("esp-tip-grid");
+  PREP_TIPS.forEach((p) => {
+    const c = tips.createDiv("esp-tip");
+    c.createEl("b", { text: p.title });
+    c.createEl("p", { text: p.text });
+  });
+}
+
+function renderRoastCard(el, r) {
+  const card = el.createDiv("esp-roast");
+  card.id = `esp-roast-${r.level.toLowerCase()}`;
+  const head = card.createDiv("esp-roast-head");
+  const sw = head.createDiv("esp-roast-swatch");
+  sw.style.background = r.color;
+  const ht = head.createDiv();
+  ht.createEl("b", { text: `${r.level} roast` });
+  ht.createDiv({ cls: "esp-small esp-muted", text: r.taste });
+  const dl = card.createEl("dl", { cls: "esp-roast-specs" });
+  for (const [k, v] of [["Ratio", r.ratio], ["Time", r.time], ["Water", r.temp], ["Grind", r.grind], ["Rest", r.rest]]) {
+    dl.createEl("dt", { text: k });
+    dl.createEl("dd", { text: v });
+  }
+  const ul = card.createEl("ul", { cls: "esp-roast-tips" });
+  r.tips.forEach((tip) => ul.createEl("li", { text: tip }));
+}
+
 /* ---------- plugin ---------- */
 
 module.exports = class EspressoLogPlugin extends Plugin {
@@ -188,6 +439,7 @@ module.exports = class EspressoLogPlugin extends Plugin {
     this.addCommand({ id: "open-dashboard", name: "Open Espresso Log", callback: () => this.activateView() });
     this.addCommand({ id: "open-recipes", name: "Open drink recipes", callback: () => this.activateView("recipes") });
     this.addCommand({ id: "open-beans", name: "Open beans", callback: () => this.activateView("beans") });
+    this.addCommand({ id: "open-guide", name: "Open espresso guide", callback: () => this.activateView("guide") });
     this.addCommand({ id: "new-bean", name: "Add new bean", callback: () => new BeanModal(this.app, this).open() });
     this.addCommand({ id: "log-shot", name: "Log espresso shot", callback: () => this.openLogModal() });
     this.addCommand({ id: "repeat-last-shot", name: "Log shot using last settings", callback: () => this.openLogModal({ repeatLast: true }) });
@@ -195,6 +447,10 @@ module.exports = class EspressoLogPlugin extends Plugin {
     this.addCommand({ id: "add-starter-recipes", name: "Add starter drink recipes", callback: () => this.addStarterRecipes() });
 
     this.registerMarkdownCodeBlockProcessor("espresso-shots", (source, el, ctx) => ctx.addChild(new ShotsTable(el, this, source)));
+    this.registerMarkdownCodeBlockProcessor("espresso-guide", (source, el) => {
+      el.addClass("esp-block");
+      renderGuide(el, { only: parseOpts(source).roast });
+    });
     this.registerMarkdownCodeBlockProcessor("espresso-bean", (source, el, ctx) => ctx.addChild(new BeanBlock(el, this, source, ctx.sourcePath)));
     this.registerMarkdownCodeBlockProcessor("espresso-recipe", (source, el, ctx) => ctx.addChild(new RecipeBlock(el, this, source, ctx.sourcePath)));
 
@@ -760,6 +1016,12 @@ class ShotModal extends Modal {
     const days = daysBetween(b.roastDate);
     const bits = [b.roaster, b.origin, b.roastLevel ? `${b.roastLevel} roast` : "", days != null ? `${days} days off roast` : "", b.left != null ? `≈ ${Math.round(b.left)} g left` : ""];
     this.beanInfo.setText(bits.filter(Boolean).join(" · "));
+    const g = roastGuideFor(b.roastLevel);
+    if (g) {
+      const tip = this.beanInfo.createDiv("esp-roast-target");
+      tip.createEl("b", { text: `${g.level} roast: ` });
+      tip.appendText(`try ${g.ratio}, ${g.time}, ${g.temp}. ${g.grind} grind.`);
+    }
   }
 
   toggleTimer() {
@@ -1350,7 +1612,7 @@ class EspressoView extends ItemView {
     return { tab: this.tab, favOnly: this.favOnly, showFinished: this.showFinished };
   }
   async setState(state, result) {
-    if (state && state.tab) this.tab = ["recipes", "beans"].includes(state.tab) ? state.tab : "shots";
+    if (state && state.tab) this.tab = ["recipes", "beans", "guide"].includes(state.tab) ? state.tab : "shots";
     if (state && typeof state.showFinished === "boolean") this.showFinished = state.showFinished;
     if (state && typeof state.favOnly === "boolean") this.favOnly = state.favOnly;
     this.render();
@@ -1379,7 +1641,7 @@ class EspressoView extends ItemView {
     gear.onclick = () => this.plugin.openSettings();
     const tabs = head.createDiv("esp-tabs");
     tabs.setAttr("role", "tablist");
-    for (const [id, label] of [["shots", "Shots"], ["beans", "Beans"], ["recipes", "Recipes"]]) {
+    for (const [id, label] of [["shots", "Shots"], ["beans", "Beans"], ["recipes", "Recipes"], ["guide", "Guide"]]) {
       const b = tabs.createEl("button", { text: label, attr: { role: "tab", "aria-selected": String(this.tab === id) } });
       b.toggleClass("is-active", this.tab === id);
       b.onclick = () => {
@@ -1407,6 +1669,7 @@ class EspressoView extends ItemView {
 
     if (this.tab === "recipes") this.renderRecipes(page, recipes);
     else if (this.tab === "beans") this.renderBeans(page, shots);
+    else if (this.tab === "guide") renderGuide(page);
     else this.renderShots(page, shots, recipes);
   }
 

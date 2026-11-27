@@ -279,3 +279,65 @@ body.is-phone .esp-tabs button { min-height: 42px; }
 .esp-bean.is-finished { opacity: 0.65; }
 .esp-recipe-grid .esp-bean { margin: 0; }
 .esp-bean-modal { width: min(560px, 96vw); }
+
+/* ---------- guide ---------- */
+.esp-guide { max-width: 980px; }
+.esp-guide h2 { font-size: 1.3em; margin: 28px 0 10px; }
+.esp-guide-lede { font-size: 1.05em; color: var(--text-muted); max-width: 68ch; margin: 4px 0 14px; }
+.esp-guide-text p { max-width: 70ch; margin: 0 0 10px; }
+
+.esp-spectrum { display: flex; border-radius: var(--radius-m); overflow: hidden; height: 44px; }
+.esp-spectrum-seg { flex: 1; display: flex; align-items: center; justify-content: center; color: #fff; font-size: var(--font-ui-smaller); font-weight: 600; text-decoration: none; text-align: center; padding: 0 4px; line-height: 1.1; }
+.esp-spectrum-seg:hover { filter: brightness(1.15); color: #fff; }
+.esp-spectrum-scale { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; }
+
+.esp-roast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.esp-roast { background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-l); padding: 12px 14px; scroll-margin-top: 16px; }
+.esp-block .esp-roast { max-width: 520px; }
+.esp-roast-head { display: flex; gap: 12px; align-items: flex-start; }
+.esp-roast-head b { font-size: 1.1em; }
+.esp-roast-swatch { flex: none; width: 36px; height: 36px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.18); position: relative; }
+.esp-roast-swatch::after { content: ""; position: absolute; left: 50%; top: 18%; bottom: 18%; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(0, 0, 0, 0.35); transform: rotate(12deg); }
+.esp-roast-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 10px 0 6px; font-size: var(--font-ui-small); }
+.esp-roast-specs dt { color: var(--text-muted); }
+.esp-roast-specs dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.esp-roast-tips { margin: 6px 0 0; padding-left: 1.2em; font-size: var(--font-ui-small); }
+.esp-roast-tips li { margin: 3px 0; }
+
+.esp-guide-steps { padding-left: 1.4em; max-width: 72ch; }
+.esp-guide-steps li { margin: 4px 0; }
+
+.esp-grind-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.esp-grind-col { border-radius: var(--radius-l); padding: 12px 14px; border: 1px solid var(--background-modifier-border); }
+.esp-grind-finer { background: var(--esp-tint); border-color: var(--esp-tint-line); }
+.esp-grind-coarser { background: var(--background-secondary); }
+.esp-grind-head { display: flex; align-items: center; gap: 6px; }
+.esp-grind-head svg { width: 18px; height: 18px; }
+.esp-grind-col ul { margin: 6px 0 0; padding-left: 1.2em; font-size: var(--font-ui-small); }
+.esp-grind-col li { margin: 3px 0; }
+
+.esp-ratio-rows { display: grid; gap: 14px; max-width: 760px; }
+.esp-ratio-head { display: flex; justify-content: space-between; gap: 10px; }
+.esp-ratio-val { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.esp-ratio-bar { position: relative; height: 10px; border-radius: 5px; background: var(--background-modifier-border); margin: 5px 0 4px; }
+.esp-ratio-fill { position: absolute; top: 0; bottom: 0; min-width: 8px; border-radius: 5px; background: var(--esp-bal); }
+
+.esp-guide-table td { white-space: normal; vertical-align: top; min-width: 120px; }
+.esp-guide-table td:last-child { min-width: 240px; }
+.esp-guide-table tbody tr { cursor: default; }
+
+.esp-tip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.esp-tip { background: var(--background-secondary); border-radius: var(--radius-l); padding: 12px 14px; }
+.esp-tip p { margin: 4px 0 0; font-size: var(--font-ui-small); }
+
+.esp-roast-target { margin-top: 4px; color: var(--text-normal); }
+.esp-roast-target b { color: var(--esp-bal); }
+
+@media (max-width: 600px) {
+  .esp-spectrum-seg { font-size: 11px; }
+  .esp-guide-table td:last-child { min-width: 200px; }
+}
+body.is-phone .esp-guide-table thead { display: none; }
+body.is-phone .esp-guide-table tr { display: grid; padding: 8px 0; border-bottom: 1px solid var(--background-modifier-border); }
+body.is-phone .esp-guide-table td { border: 0; padding: 2px 0; min-width: 0; }
+body.is-phone .esp-guide-table td:first-child { font-weight: 600; }
